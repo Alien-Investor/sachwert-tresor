@@ -1,6 +1,38 @@
-#!/usr/bin/env bash
+#!/bin/bash -p
 # Sachwert-Tresor Desktop bauen: www/ (Vendor-Hashes wie bei der APK) → Electron (Version + Hash gepinnt) → app.asar + Fuses
-# → Flatpak ohne Netz, als User-Installation. Kein sudo, keine npm-Installationsskripte.
+# → Flatpak ohne Netz, als User-Installation. Kein sudo, keine npm-Installationsskripte. Aufruf als desktop/build-desktop.sh (Kopfzeile /bin/bash -p).
+# Sauberer Start (Pass v1.25 Runde 2, run-14 r2d-1, wie make-release.sh und build-apk.sh): „#!/usr/bin/env bash“ nahm die bash aus dem PATH der Sitzung, eine
+# exportierte Funktion oder BASH_ENV überdeckte die Werkzeug-Prüfung nach dem Builder. Jetzt Kopfzeile /bin/bash -p (kein BASH_ENV, keine importierten Funktionen)
+# und einmaliger Neustart unter /usr/bin/env -i (Kennung = eigene PID) mit dieser Weißliste: HOME (npm-Cache und ~/.npmrc mit ignore-scripts, Electron-Archiv
+# unter ~/.cache, Abbild, Flatpak-User-Installation), USER/LOGNAME, TERM, LANG/LC_ALL (nur Namen ohne „/“), XDG_RUNTIME_DIR + DBUS_SESSION_BUS_ADDRESS (flatpak run
+# reicht den Sitzungsbus in die Sandbox des Flathub-Builders; gemessen: „--version“ läuft auch ohne beide, der echte Bau ohne sie ist nicht geprüft, darum bleiben sie), MR_NODE und MR_GC (Pfade von node und git-crypt aus dem PATH der Sitzung; git-crypt
+# nur als gepinnte Kopie für git status im eigenen Repo, siehe unten), TRESOR_IM_ABBILD nur mit dem
+# Wert 1 (innerer Lauf, an den Ort gebunden). PATH = /usr/bin:/bin und DAHINTER der Ordner von node (npm ci, pack.mjs, build-www.sh). Nicht dabei: DISPLAY/
+# WAYLAND_DISPLAY (der Builder braucht keine Anzeige), GIT_*, LD_*, NODE_OPTIONS, npm_config_*, CDPATH, GLOBIGNORE, Proxy-Variablen … (fallen mit env -i weg).
+if [[ "${MR_SAUBER:-}" != "$$" ]]; then
+  # node im PATH der Sitzung suchen — nur mit Shell-Syntax ([[ ]], Zuweisung), kein type/command: bei „bash skript“ könnte eine exportierte Funktion diese
+  # überdecken (gemessen run-14/fix-r2-build/r2d1/kopf-umgebung.log). Ein schon gesetzter absoluter MR_NODE/MR_GC gilt (innerer Lauf).
+  [[ "${MR_NODE:-}" == /* ]] || MR_NODE=; [[ "${MR_GC:-}" == /* ]] || MR_GC=
+  MR_R="${PATH:-}:"; while [[ -n "$MR_R" ]]; do MR_D="${MR_R%%:*}"; MR_R="${MR_R#*:}"
+    [[ "$MR_D" == /* && -z "$MR_NODE" && -f "$MR_D/node" && -x "$MR_D/node" ]] && MR_NODE="$MR_D/node"
+    [[ "$MR_D" == /* && -z "$MR_GC" && -f "$MR_D/git-crypt" && -x "$MR_D/git-crypt" ]] && MR_GC="$MR_D/git-crypt"; done
+  MR_P=/usr/bin:/bin; [[ "${MR_NODE:-}" == /*/node && "$MR_NODE" != *:* && "$MR_NODE" != *$'\n'* ]] && MR_P+=":${MR_NODE%/node}"
+  MR_W=("MR_SAUBER=$$" "PATH=$MR_P")
+  for MR_V in HOME XDG_RUNTIME_DIR MR_NODE MR_GC; do [[ "${!MR_V:-}" == /* && "${!MR_V}" != *$'\n'* ]] && MR_W+=("$MR_V=${!MR_V}"); done
+  for MR_V in USER LOGNAME TERM; do [[ "${!MR_V:-}" =~ ^[A-Za-z0-9._+-]+$ ]] && MR_W+=("$MR_V=${!MR_V}"); done
+  for MR_V in LANG LC_ALL; do [[ "${!MR_V:-}" =~ ^[A-Za-z0-9_.@-]+$ ]] && MR_W+=("$MR_V=${!MR_V}"); done
+  [[ "${DBUS_SESSION_BUS_ADDRESS:-}" =~ ^unix:[A-Za-z0-9=/,._-]+$ ]] && MR_W+=("DBUS_SESSION_BUS_ADDRESS=$DBUS_SESSION_BUS_ADDRESS")
+  [[ "${TRESOR_IM_ABBILD:-}" == 1 ]] && MR_W+=("TRESOR_IM_ABBILD=1")
+  MR_SELBST="$0"; [[ "$MR_SELBST" == */* ]] || MR_SELBST="./$MR_SELBST"
+  POSIXLY_CORRECT=1
+  \exec /usr/bin/env -i "${MR_W[@]}" /bin/bash -p "$MR_SELBST" "$@"
+fi
+# Wächter: der Neustart muss gewirkt haben — bash -p UND in der Umgebung nur Namen der Weißliste (plus PWD/OLDPWD/SHLVL von bash), LANG/LC_ALL ohne „/“.
+# Geprüft wird das Ergebnis, nicht nur die Kennung: wer MR_SAUBER auf die künftige PID setzt, überspringt den Neustart, scheitert aber hier.
+MR_OK=1; [[ "${MR_SAUBER:-}" == "$$" && -o privileged && "${LANG:-}${LC_ALL:-}" != */* ]] || MR_OK=
+for MR_V in $(compgen -e); do case "$MR_V" in MR_SAUBER|PATH|PWD|OLDPWD|SHLVL|HOME|XDG_RUNTIME_DIR|MR_NODE|MR_GC|USER|LOGNAME|TERM|LANG|LC_ALL|DBUS_SESSION_BUS_ADDRESS|TRESOR_IM_ABBILD) ;; *) MR_OK= ;; esac; done
+[[ -n "$MR_OK" ]] || { MR_KEIN_NEUSTART=; MR_NIE="${MR_KEIN_NEUSTART:?FEHLER: kein sauberer Neustart (env -i, bash -p) — desktop/build-desktop.sh aufrufen}"; }
+unset MR_SAUBER MR_NIE MR_OK MR_V
 set -euo pipefail
 cd "$(dirname "$0")"
 # Release-Sperre (v3.12, wie Alien Notes v1.15 / Alien Pass v1.24, Querfund Pass v1.23 run-13 R5/R6, dort aus Steuertool v1.5 run-2 #4): alte Prüfdatei
@@ -9,15 +41,73 @@ rm -f build/release/bundle.ok
 # Gebaut wird aus einem PRIVATEN Abbild von HEAD (git worktree), nie aus dem gemeinsamen Arbeitsbaum (v3.12, Steuertool run-2 #4 über Pass run-13 R6): dort
 # liefen build-www.sh, cp ../www, node pack.mjs und flatpak-builder minutenlang — eine zweite Sitzung, die eine Datei ändert und zurückstellt (auch
 # „git stash … git stash pop“), bekam ein Bundle mit fremdem Inhalt. Darum: sauberer Stand verlangt, Abbild unter ~/.cache (der Builder sieht nur ~/).
-# git-crypt: erst ohne Checkout anlegen, dann den Schlüssel des Repos VERLINKEN (nie kopieren, nie ausgeben), dann auschecken — die Desktop-Quellen
-# sind Klartext, ohne Schlüssel (fremder Klon) geht es genauso. Ohne Git (Selbstbau aus einem Archiv) wird wie bisher im Ordner gebaut, kein Release-Build.
+# git-crypt: seit Pass v1.25 Runde 2 (run-14 r2d-2) OHNE Schlüssel — die Desktop-Quellen sind Klartext; die verschlüsselten Dateien bleiben im Abbild verschlüsselt
+# (Filter „cat“ auf Befehlsebene), entschlüsselte Fremd-Dateien liegen dort gar nicht erst. Ohne Git (Selbstbau aus einem Archiv) wird wie bisher im Ordner gebaut, kein Release-Build.
 # Diese Datei bleibt Klartext und sourct das verschlüsselte release-quellen.sh bewusst nicht: Liste und Prüfungen stehen hier selbst.
 REPO="$(cd .. && pwd)"
+# Git ohne fremde Konfiguration (Pass v1.25 Runde 2, run-14 r2d-2; Hülle und Prüfung wortgleich make-release.sh/build-apk.sh): ein Filter oder Treiber aus
+# .git/info/attributes, ~/.gitconfig oder einem Konfig-Eintrag lief beim Auschecken des Abbilds (Code vor dem Build) und konnte andere Quellen ablegen als HEAD.
+# Dazu unten der Vergleich jeder Datei des Abbilds mit dem Blob von HEAD.
+# Seit Runde 3 (run-14 nb-1/nb-2, wortgleich make-release.sh, Begründung dort): GIT_NO_LAZY_FETCH=1 in der Hülle, Erlaubtliste statt Sperrliste der lokalen
+# Konfiguration und git_objekte_ok (git fsck, alternates/grafts/shallow) — der Blob-Vergleich unten liest dieselbe Objektquelle wie das Auschecken.
+git() { GIT_NO_LAZY_FETCH=1 GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_ATTR_NOSYSTEM=1 /usr/bin/git -c core.attributesFile=/dev/null -c core.hooksPath=/dev/null -c core.fsmonitor=false "$@"; }
+# Einen Schlüssel BEWUSST dazunehmen: erst prüfen, dann hier UND wortgleich in make-release.sh und build-apk.sh ergänzen, committen (BUILD.md).
+GIT_KONFIG_FEST='core.repositoryformatversion=0
+core.filemode=true
+core.bare=false
+core.logallrefupdates=true
+filter.git-crypt.smudge="git-crypt" smudge
+filter.git-crypt.clean="git-crypt" clean
+filter.git-crypt.required=true
+diff.git-crypt.textconv="git-crypt" diff'
+GIT_KONFIG_NAMEN='remote.origin.url
+remote.origin.fetch
+remote.origin.pushurl
+remote.hetzner.url
+remote.hetzner.fetch
+branch.main.remote
+branch.main.merge'
+git_konfig_ok() {  # $1 = Repo; Meldungen nennen nur Ebene und Schlüssel, nie Werte (ein Wert könnte einen Token tragen)
+  local a i e k v z ok fremd="" letzt; local -a ein=()
+  a="$(git -C "$1" rev-parse --path-format=absolute --git-path info/attributes)" || { echo "FEHLER: git rev-parse in $1 gescheitert"; return 1; }
+  { [ ! -e "$a" ] && [ ! -L "$a" ]; } || { [ -f "$a" ] && [ ! -L "$a" ] && [ ! -s "$a" ]; } \
+    || { echo "FEHLER: $a ist nicht leer (Attribute dort schlagen .gitattributes) — erst prüfen und leeren"; return 1; }
+  # -z: „Ebene\0Schlüssel\nWert\0“ (ohne Wert: „Ebene\0Schlüssel\0“); ein Wert mit Zeilenumbruch gleicht so keiner Zeile der Liste. Letztes Feld = rc von git.
+  mapfile -d '' -t ein < <(git -C "$1" config -z --list --show-scope; printf 'ENDE-%s\0' "$?")
+  letzt="${ein[*]: -1}"
+  [ "$letzt" = ENDE-0 ] && [ $(( (${#ein[@]} - 1) % 2 )) = 0 ] || { echo "FEHLER: Git-Konfiguration von $1 nicht lesbar (${letzt:-leer})"; return 1; }
+  for ((i = 0; i < ${#ein[@]} - 1; i += 2)); do
+    e="${ein[i]}"; k="${ein[i+1]%%$'\n'*}"; ok=
+    [ "$e" = command ] && continue
+    if [ "$e" = local ] && [ "${ein[i+1]}" != "$k" ]; then
+      v="${ein[i+1]#*$'\n'}"
+      while IFS= read -r z; do [ "$z" != "$k=$v" ] || ok=1; done <<<"$GIT_KONFIG_FEST"
+      while IFS= read -r z; do [ "$z" != "$k" ] || ok=1; done <<<"$GIT_KONFIG_NAMEN"
+    fi
+    [ -n "$ok" ] || fremd+="  ${e//[![:graph:]]/?} ${k//[![:graph:]]/?}"$'\n'
+  done
+  [ -z "$fremd" ] || { echo "FEHLER: Git-Konfiguration von $1 trägt Einträge außerhalb der Erlaubtliste (anderer Schlüssel, anderer Wert, ohne Wert oder andere Ebene):"
+    printf '%s' "$fremd"
+    echo "  Erst prüfen; dann entfernen (git config --local --unset-all <Schlüssel>) oder bewusst in GIT_KONFIG_FEST/GIT_KONFIG_NAMEN aller drei Skripte aufnehmen (BUILD.md)"; return 1; }
+}
+git_objekte_ok() {
+  local n p out rc=0
+  for n in objects/info/alternates info/grafts shallow; do
+    p="$(git -C "$1" rev-parse --path-format=absolute --git-path "$n")" || { echo "FEHLER: git rev-parse in $1 gescheitert"; return 1; }
+    { [ ! -e "$p" ] && [ ! -L "$p" ]; } || { [ "$n" = objects/info/alternates ] && [ -f "$p" ] && [ ! -L "$p" ] && [ ! -s "$p" ]; } \
+      || { echo "FEHLER: $p vorhanden$([ "$n" != objects/info/alternates ] || echo ' und nicht leer') (fremder Objektspeicher bzw. andere Geschichte) — erst prüfen und entfernen"; return 1; }
+  done
+  out="$(git -C "$1" fsck --no-progress --no-dangling 2>&1)" || rc=$?
+  [ "$rc" = 0 ] || { echo "FEHLER: git fsck in $1 meldet Fehler (rc=$rc; ausgetauschtes oder beschädigtes Objekt?) — erst prüfen (git fsck --no-dangling), nichts bauen oder veröffentlichen:"
+    sed -n '1,5s/^/  /p' <<<"$out"; return 1; }
+}
 # Ohne replace-Refs (v3.12, Release-Audit run-12 c-1, Vorlage Alien Fitness v2.11 r2a-2): ein Eintrag unter .git/refs/replace/ ließ das Abbild beim Checkout
 # einen anderen Inhalt als HEAD tragen (gemessen mit desktop/main.js). Gilt auch im inneren Lauf (exportiert); ein Ref stoppt. Ohne Git (Selbstbau): nichts zu prüfen.
 export GIT_NO_REPLACE_OBJECTS=1
 if git -C "$REPO" rev-parse --git-dir >/dev/null 2>&1; then
-  [ -z "$(git -C "$REPO" for-each-ref --format='%(refname)' refs/replace/)" ] || { echo "FEHLER: replace-Refs im Repo (git for-each-ref refs/replace/) — erst prüfen und entfernen" >&2; exit 1; }
+  git_konfig_ok "$REPO" >&2 || exit 1
+  [ -z "$(git -C "$REPO" for-each-ref --format='%(refname)' refs/replace/ 2>/dev/null || echo fehler)" ] || { echo "FEHLER: replace-Refs im Repo (git for-each-ref refs/replace/) — erst prüfen und entfernen" >&2; exit 1; }
+  git_objekte_ok "$REPO" >&2 || exit 1   # Runde 3, nb-1: vor dem Auschecken und im inneren Lauf noch einmal (gemeinsamer Objektspeicher)
 fi
 # Quellen des Bundles (Pfade relativ zum Projekt; dazu ganz vendor/). Liste wortgleich `feste_quellen desktop` in release-quellen.sh — weicht sie ab, bricht
 # make-release.sh ab. Steht hier oben (Pass run-13 r2c-4): die Prüfung auf nicht versionierte Eingaben unten nimmt genau diese Liste. Zwischen DESK_SRC und
@@ -32,6 +122,20 @@ if [ "${TRESOR_IM_ABBILD:-}" != 1 ] && [ -e "$REPO/.git" ] && ! git -C "$REPO" r
   echo "FEHLER: $REPO/.git vorhanden, aber git rev-parse scheitert (git im PATH? GIT_DIR?) — kein Bau im gemeinsamen Ordner." >&2; exit 1
 fi
 if [ "${TRESOR_IM_ABBILD:-}" != 1 ] && git -C "$REPO" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+  # git status im eigenen Repo braucht für verschlüsselte Dateien mit veraltetem Index-Eintrag den clean-Filter (gemessen run-14/fix-r2-build/r2d12: ohne ihn
+  # bricht status ab, set -e beendete den Lauf ohne Meldung). Nach dem Neustart liegt ~/.local/bin nicht mehr im PATH — darum, wenn das Repo git-crypt nutzt,
+  # eine private, per Hash gepinnte Kopie (Pin wie make-release.sh/build-apk.sh) über GIT_CONFIG_COUNT. Ein Klon ohne git-crypt-Einträge braucht keine.
+  # Für das Auschecken des Abbilds gilt unten der Filter „cat“ (ohne Schlüssel).
+  GCT=""
+  if [ -n "$(git -C "$REPO" config --get filter.git-crypt.clean || true)" ]; then
+    GCT="$(mktemp -d)"; trap 'rm -rf "$GCT"' EXIT
+    [ -n "${MR_GC:-}" ] && cp "$(realpath -e "$MR_GC")" "$GCT/git-crypt" \
+      && [ "$(sha256sum < "$GCT/git-crypt" | cut -d' ' -f1)" = 92fa0ad15007e18ed65898ab9aecb1f2352406296ba201aad92226665f42d8d9 ] \
+      || { echo "FEHLER: git-crypt fehlt oder ≠ Pin (0.8.0) — das Repo nutzt git-crypt, git status braucht den Filter; nach einem Update erst prüfen, dann neu pinnen" >&2; exit 1; }
+    GCQ="$(printf '%q' "$GCT/git-crypt")"; unset GIT_CONFIG_PARAMETERS
+    export GIT_CONFIG_COUNT=3 GIT_CONFIG_KEY_0=filter.git-crypt.smudge GIT_CONFIG_VALUE_0="$GCQ smudge" GIT_CONFIG_KEY_1=filter.git-crypt.clean \
+      GIT_CONFIG_VALUE_1="$GCQ clean" GIT_CONFIG_KEY_2=diff.git-crypt.textconv GIT_CONFIG_VALUE_2="$GCQ diff"
+  fi
   [ -z "$(git -C "$REPO" status --porcelain --untracked-files=no)" ] || { echo "FEHLER: nicht committete Änderungen — gebaut wird HEAD, erst committen." >&2; exit 1; }
   # Nicht versionierte Eingaben fehlten im Abbild STILL (Pass run-13 c-7); gitignorierte Build-Ordner zeigt git status nicht. Genau die Eingaben DIESES
   # Builds (DESK_SRC + vendor/, Pass r2c-4): vom Rest unter assets/ liest er nur icon-only.png, desktop/test/ gar nicht — eine nicht versionierte
@@ -52,15 +156,28 @@ if [ "${TRESOR_IM_ABBILD:-}" != 1 ] && git -C "$REPO" rev-parse --is-inside-work
     echo "  Erst sicherstellen, dass kein Build mehr läuft, dann von Hand entfernen (in dieser Reihenfolge) und neu starten:"; printf '%s%s' "$WT" "$RM"
     echo "  git -C '$REPO' worktree prune"; } >&2; exit 1; }
   mkdir -p "$AB"; ABB="$(mktemp -d "$AB/desktop.XXXXXX")"; echo "$$ $(awk '{print $22}' /proc/$$/stat)" > "$ABB/.lauf"
-  aufraeumen() { git -C "$REPO" worktree remove --force "$ABB/repo" >/dev/null 2>&1 || true; rm -rf "$ABB"; git -C "$REPO" worktree prune || true; }
+  aufraeumen() { git -C "$REPO" worktree remove --force "$ABB/repo" >/dev/null 2>&1 || true; rm -rf "$ABB" ${GCT:+"$GCT"}; git -C "$REPO" worktree prune || true; }
   trap aufraeumen EXIT
-  git -C "$REPO" worktree add -q --no-checkout --detach "$ABB/repo" HEAD
-  KEY="$(git -C "$REPO" rev-parse --path-format=absolute --git-common-dir)/git-crypt/keys/default"
-  if [ -f "$KEY" ]; then GD="$(git -C "$ABB/repo" rev-parse --absolute-git-dir)"; mkdir -p "$GD/git-crypt/keys"; ln -s "$KEY" "$GD/git-crypt/keys/default"; fi
-  git -C "$ABB/repo" checkout -q --detach HEAD
-  [ -z "$(git -C "$ABB/repo" status --porcelain)" ] || { echo "FEHLER: Abbild nicht sauber ausgecheckt (git-crypt?)" >&2; exit 1; }
-  echo "Abbild von HEAD $(git -C "$ABB/repo" rev-parse --short HEAD): $ABB/repo"
-  rc=0; TRESOR_IM_ABBILD=1 bash "$ABB/repo/desktop/build-desktop.sh" || rc=$?
+  # Auschecken ohne Schlüssel und ohne fremden Filter: git-crypt-Dateien als „cat“ (bleiben verschlüsselt, Status sauber), jede andere Filter-Angabe der Konfiguration
+  # hat git_konfig_ok oben schon abgewiesen. Danach jede Datei = Blob von HEAD (cat-file, ohne Attribute), Modus passend, keine weitere Datei.
+  export GIT_CONFIG_COUNT=3 GIT_CONFIG_KEY_0=filter.git-crypt.smudge GIT_CONFIG_VALUE_0=cat GIT_CONFIG_KEY_1=filter.git-crypt.clean GIT_CONFIG_VALUE_1=cat \
+    GIT_CONFIG_KEY_2=diff.git-crypt.textconv GIT_CONFIG_VALUE_2=cat; unset GIT_CONFIG_PARAMETERS
+  HC="$(git -C "$REPO" rev-parse --verify HEAD^{commit})"
+  git -C "$REPO" worktree add -q --no-checkout --detach "$ABB/repo" "$HC"
+  git -C "$ABB/repo" checkout -q --detach "$HC"
+  [ -z "$(git -C "$ABB/repo" status --porcelain --ignored --untracked-files=all)" ] || { echo "FEHLER: Abbild nicht sauber ausgecheckt" >&2; exit 1; }
+  N=0
+  while IFS= read -r -d '' E; do MTO="${E%%$'\t'*}"; P="${E#*$'\t'}"; M="${MTO%% *}"
+    case "$MTO" in "100644 blob "*|"100755 blob "*) ;; *) echo "FEHLER: $P im Abbild: nur gewöhnliche Dateien erwartet ($MTO)" >&2; exit 1 ;; esac
+    [ -f "$ABB/repo/$P" ] && [ ! -L "$ABB/repo/$P" ] && { { [ "$M" = 100755 ] && [ -x "$ABB/repo/$P" ]; } || { [ "$M" = 100644 ] && [ ! -x "$ABB/repo/$P" ]; }; } \
+      && [ "$(git -C "$REPO" cat-file blob "$HC:$P" | sha256sum | cut -d' ' -f1)" = "$(sha256sum < "$ABB/repo/$P" | cut -d' ' -f1)" ] \
+      || { echo "FEHLER: $P im Abbild ≠ HEAD (Filter oder Attribute beim Auschecken?)" >&2; exit 1; }
+    N=$((N+1))
+  done < <(git -C "$ABB/repo" ls-tree -r -z --full-tree "$HC")
+  [ "$N" -gt 0 ] && [ "$(find "$ABB/repo" -path "$ABB/repo/.git" -prune -o \( -type f -o -type l \) -print | wc -l)" = "$N" ] \
+    || { echo "FEHLER: Abbild trägt andere Dateien als die $N versionierten" >&2; exit 1; }
+  echo "Abbild von HEAD $(git -C "$ABB/repo" rev-parse --short HEAD) = Blobs von HEAD: $ABB/repo"
+  rc=0; TRESOR_IM_ABBILD=1 /bin/bash -p "$ABB/repo/desktop/build-desktop.sh" || rc=$?
   [ "$rc" = 0 ] || { echo "FEHLER: Build im Abbild gescheitert (rc=$rc)" >&2; exit "$rc"; }
   # wie bisher der ganze Ordner (auch test-electron/ der Hüllenprobe) — eigener Befehl: links von && griffe set -e nicht (Steuertool R2-1 #5)
   rm -rf build
@@ -91,13 +208,14 @@ ZIP="$CACHE/electron-v$EL_VER-linux-x64.zip"
 
 mkdir -p "$CACHE"
 if [ ! -f "$ZIP" ]; then
-  curl -fL --proto '=https' --tlsv1.2 -o "$ZIP.part" "https://github.com/electron/electron/releases/download/v$EL_VER/electron-v$EL_VER-linux-x64.zip"
+  # curl -q ohne ~/.curlrc, nur https auch bei Umleitungen (Pass v1.25, run-14 B6 Nebenbefund; unkritisch, der Hash folgt)
+  curl -q -fL --proto '=https' --proto-redir '=https' --tlsv1.2 -o "$ZIP.part" "https://github.com/electron/electron/releases/download/v$EL_VER/electron-v$EL_VER-linux-x64.zip"
   mv "$ZIP.part" "$ZIP"
 fi
 # Gehasht und entpackt wird DIESELBE private Kopie (v3.12, Release-Audit run-12 c-6): bis dahin galt der Hash dem Cache-Archiv, entpackt wurde es Minuten
 # später (nach npm ci und build-www.sh) erneut vom selben Pfad — ein Tausch dazwischen kam ungeprüft nach /app/main.
 ELTMP="$(mktemp -d)"; trap 'rm -rf "$ELTMP"' EXIT; ELZ="$ELTMP/electron.zip"; cp "$ZIP" "$ELZ"
-echo "$EL_SHA  $ELZ" | sha256sum -c --quiet - || { echo "FEHLER: Hash des Electron-Archivs weicht ab — Build abgebrochen!"; exit 1; }
+echo "$EL_SHA  $ELZ" | /usr/bin/sha256sum -c --quiet - || { echo "FEHLER: Hash des Electron-Archivs weicht ab — Build abgebrochen!"; exit 1; }
 echo "Electron $EL_VER: Hash OK."
 
 # Prüfsummen der Quellen, aus denen das Bundle entsteht, VOR dem Bau (v3.12, wie Notes v1.14 run-12 c-2): make-release.sh vergleicht sie mit dem Tag — ein veraltetes oder
@@ -150,7 +268,8 @@ TAG="$VNAME"; [ "$DREV" = 1 ] || TAG="$VNAME-r$DREV"
 rm -rf build   # eigener Befehl: links von && griffe set -e nicht (Steuertool R2-1 #5)
 [ ! -e build ] || { echo "FEHLER: desktop/build ließ sich nicht entfernen" >&2; exit 1; }
 mkdir -p build/app build/electron
-unzip -q "$ELZ" -d build/electron
+# /usr/bin/unzip nur an diesem per Hash gepinnten Archiv; die APK liest nie unzip (Querfund #10, patch-hardening.mjs)
+/usr/bin/unzip -q "$ELZ" -d build/electron
 rm -f build/electron/chrome-sandbox build/electron/resources/default_app.asar   # Sandbox kommt im Flatpak über zypak
 cp main.js preload.js atomic.js build/app/
 cp ../assets/icon-only.png build/app/icon.png   # Fenster-Icon (_NET_WM_ICON) für Taskleiste/Alt+Tab — Electron rendert kein SVG
@@ -181,7 +300,8 @@ WANT=$(printf '[Context]\nshared=ipc;\nsockets=wayland;fallback-x11;\ndevices=dr
 flatpak run org.flatpak.Builder --force-clean --state-dir=build/.flatpak-builder build/fp flatpak/$APP_ID.yml
 # Ab hier (Builder-Ausgabe, Rechte, Installation, Bundle, bundle.ok) nur Systemwerkzeuge (v3.12, Release-Audit run-12 c-5, wie build-apk.sh nach Gradle): der
 # PATH der Sitzung hat vom Nutzer beschreibbare Ordner vor /usr/bin — eine dort während des Baus abgelegte sha256sum/diff-Attrappe machte die Prüfungen grün.
-PATH=/usr/bin:/bin; export PATH; hash -r; unset LD_PRELOAD LD_LIBRARY_PATH
+# Lader- und Laufzeit-Variablen wie build-apk.sh und make-release.sh (Pass v1.25 Runde 1, run-14 d-4): LD_AUDIT lädt wie LD_PRELOAD eine Bibliothek in jedes Werkzeug.
+PATH=/usr/bin:/bin; export PATH; hash -r; unset LD_PRELOAD LD_LIBRARY_PATH LD_AUDIT NODE_OPTIONS JAVA_TOOL_OPTIONS JDK_JAVA_OPTIONS _JAVA_OPTIONS
 for t in awk cat cut diff find flatpak grep head mkdir sed sha256sum sort xargs jq; do   # find/xargs: desk_summen (run-12 f-5)
   case "$(type -P "$t")" in "/usr/bin/$t"|"/bin/$t") ;; *) echo "FEHLER: Werkzeug $t nicht aus /usr/bin oder /bin — nicht installiert!" >&2; exit 1 ;; esac
   [ "$(type -t "$t")" = "$([ "$t" = jq ] && echo function || echo file)" ] || { echo "FEHLER: $t ist durch eine Funktion/einen Alias überdeckt — nicht installiert!" >&2; exit 1; }

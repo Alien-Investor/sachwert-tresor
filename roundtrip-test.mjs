@@ -28,11 +28,26 @@ const ITER = 600000;
   const i=st, sec=st<0?'':L.slice(st+1,en<0?undefined:en).join('\n');
   // Seit v3.12 dieselbe Regel wie make-release.sh (Querfund Alien Pass v1.23 run-13 c-3/r2c-3): OHNE Ausnahme für Links und Kästchen, dazu {…}, ???, XX,
   // vX.Y, YYYY/JJJJ, TT.MM, <Wort> (GitHub verschluckt unbekannte Tags still) und jede ``` / ~~~ (Codeblock)
-  // run-12 c-9: auch „<!--“ und ein „@“ außerhalb von `…` (zeilenweise wie sed in make-release.sh)
-  const ph=sec.match(/\[[^\]]{0,300}\]|\{[^}]{1,80}\}|\?\?\?|\bX{2,}\b|\bvX\.Y\b|\b(?:YYYY|JJJJ)\b|\bTT\.MM\b|<[A-Za-zÄÖÜäöü][^<>\n]{0,40}>|<!--|`{3}|~{3}/)||sec.match(/\b(TODO|TBD|FIXME)\b/i)
-    ||sec.replace(/`[^`\n]*`/g,'').match(/@/);
+  // run-12 c-9: auch „<!--“ und ein „@“ außerhalb von `…` (zeilenweise wie sed in make-release.sh). Seit v3.13 (wie Alien Pass v1.25): jede Form <! / <? / </,
+  // &# und &commat; (würden zu @), \` , jede Folge aus zwei Backticks und jeder übrige Backtick; Flag u, damit {0,300} Zeichen zählt wie grep -P unter C.UTF-8
+  const ph=sec.match(/\[[^\]]{0,300}\]|\{[^}]{1,80}\}|\?\?\?|\bX{2,}\b|\bvX\.Y\b|\b(?:YYYY|JJJJ)\b|\bTT\.MM\b|<[A-Za-zÄÖÜäöü][^<>\n]{0,40}>|<[!?\/]|&#|\\`|`{2}|~{3}/u)||sec.match(/\b(TODO|TBD|FIXME)\b|&commat/iu)
+    ||sec.replace(/`[^`\n]*`/g,'').match(/[@`]/);
   if(ph) throw new Error(`Platzhalter oder Codeblock im CHANGELOG-Abschnitt v${vn}: ${ph[0]}`);
   console.log('  ✓ CHANGELOG v'+vn+(i<0?' (noch kein Abschnitt)':'')+' ohne Platzhalter und Codeblock, Kopf und Ende wie make-release.sh'); }
+// Git-Prüfblock wortgleich (v3.13, wie Alien Pass v1.25 run-14 nc-1): die Hülle git() und die Prüfungen git_konfig_ok (Erlaubtliste) und git_objekte_ok (git fsck,
+// alternates/grafts/shallow) stehen in make-release.sh, build-apk.sh und desktop/build-desktop.sh byte-gleich (ohne ganze Kommentarzeilen) und werden in jedem
+// Skript außerhalb ihrer Definition aufgerufen. Sonst ginge z. B. ein Desktop-Bau ohne fsck unbemerkt durch, und make-release prüft nur sich selbst.
+// Ohne git-crypt-Schlüssel (öffentlicher Klon) sind die Skripte verschlüsselt — dann übersprungen.
+{ const {readFileSync}=await import('node:fs'); const fs=['make-release.sh','build-apk.sh','desktop/build-desktop.sh'], teile={}; let enc=0;
+  for(const f of fs){ const t=readFileSync(f,'latin1'); if(t.startsWith('\0GITCRYPT')){ enc++; continue; }
+    const L=t.split('\n'), keinK=l=>!/^\s*#/.test(l), fn=n=>{ const s=L.findIndex(l=>l.startsWith(n+'() {')); if(s<0) throw new Error(`${n}() fehlt in ${f}`);
+      if(n==='git') return [s,s,L[s]]; const e=L.findIndex((l,i)=>i>s&&l==='}'); if(e<0) throw new Error(`${n}() ohne Ende in ${f}`); return [s,e,L.slice(s,e+1).filter(keinK).join('\n')]; };
+    const r={}, weg=new Set(); for(const n of ['git','git_konfig_ok','git_objekte_ok']){ const [s,e,b]=fn(n); r[n]=b; for(let i=s;i<=e;i++) weg.add(i); }
+    const rest=L.filter((l,i)=>!weg.has(i)&&keinK(l)).join('\n');
+    for(const n of ['git_konfig_ok','git_objekte_ok']) if(!new RegExp('^\\s*'+n+'\\s+\\S','m').test(rest)) throw new Error(`${n} wird in ${f} nicht aufgerufen`);
+    teile[f]=r; }
+  const ff=Object.keys(teile); for(const n of ['git','git_konfig_ok','git_objekte_ok']) for(const f of ff.slice(1)) if(teile[f][n]!==teile[ff[0]][n]) throw new Error(`${n}() in ${f} weicht von ${ff[0]} ab`);
+  console.log('  ✓ Git-Prüfblock (git, git_konfig_ok, git_objekte_ok) in '+(enc?ff.length+' von 3 Skripten (Rest verschlüsselt)':'allen drei Skripten')+' wortgleich und aufgerufen'); }
 
 const bufToB64 = buf => Buffer.from(new Uint8Array(buf)).toString('base64');
 const b64ToBuf = b64 => Uint8Array.from(Buffer.from(b64, 'base64')).buffer;
