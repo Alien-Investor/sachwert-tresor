@@ -34,6 +34,7 @@ for MR_V in $(compgen -e); do case "$MR_V" in MR_SAUBER|PATH|PWD|OLDPWD|SHLVL|HO
 [[ -n "$MR_OK" ]] || { MR_KEIN_NEUSTART=; MR_NIE="${MR_KEIN_NEUSTART:?FEHLER: kein sauberer Neustart (env -i, bash -p) — desktop/build-desktop.sh aufrufen}"; }
 unset MR_SAUBER MR_NIE MR_OK MR_V
 set -euo pipefail
+[ "$#" = 0 ] || { echo "FEHLER: build-desktop.sh kennt keine Schalter (übergeben: $*)" >&2; exit 1; }   # vor der Release-Sperre: ein Tippfehler startete sonst den Bau und verwarf die Prüfdatei
 cd "$(dirname "$0")"
 # Release-Sperre (v3.12, wie Alien Notes v1.15 / Alien Pass v1.24, Querfund Pass v1.23 run-13 R5/R6, dort aus Steuertool v1.5 run-2 #4): alte Prüfdatei
 # ZUERST weg — ein abgebrochener Lauf hinterlässt keine gültige. make-release.sh lädt nur ein Bundle mit passender bundle.ok hoch.

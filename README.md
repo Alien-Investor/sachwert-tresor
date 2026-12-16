@@ -182,7 +182,7 @@ zusätzlich das **Entsperren per Fingerabdruck** einschalten (siehe [Sicherheit]
 - **Aegis-2FA mit QR**: QR scannen, als Bild speichern (Aegis kann ihn ohne Kamera aus der
   Galerie importieren), kopieren, oder den Base32-Schlüssel manuell eintragen.
 - **Dubletten-Schutz**: Warnung beim Erfassen, wenn Typ + Vorgang + Datum + Menge bereits
-  existieren; bestehende Doppel werden in der Liste mit ⚠ markiert.
+  existieren; bestehende Doppel werden in der Liste mit „Dublette?“ markiert.
 - **Verschlüsselter Sync** der `.vault`-Datei via Syncthing.
 
 ## Sicherheit

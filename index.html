@@ -22,12 +22,12 @@
   --red:#ff4466; --red-dim:rgba(255,68,102,.15);
   --yellow:#ffcc44; --orange:#ff8844; --gold:#ffcc44; --silver:#c8d4dc; --btc:#ff8844;
   --bg:#000; --card-bg:#050f0d; --border:rgba(0,255,204,.2);
-  --text-dim:#4a7a6d; --text-mid:#7ab8a8;
+  --text-dim:#528577; --text-mid:#7ab8a8;
 }
 [data-theme="soft"]{
   --neon:#00c8a0; --neon-dim:rgba(0,200,160,.15); --neon-mid:rgba(0,200,160,.35);
   --bg:#0d1a2b; --card-bg:#0f2535; --border:rgba(0,200,160,.18);
-  --text-dim:#5d8f82; --text-mid:#8ac8b8; --red:#e03355; --red-dim:rgba(224,51,85,.15);
+  --text-dim:#629587; --text-mid:#8ac8b8; --red:#f2758b; --red-dim:rgba(242,117,139,.15);
   --silver:#aebfcc;
 }
 [data-theme="soft"] body::after{opacity:.35;}
@@ -109,7 +109,18 @@ input[type=date]::-webkit-calendar-picker-indicator:hover{background:var(--neon)
 .combo-native{display:none;}
 .combo-btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;background:rgba(0,0,0,.4);border:1px solid var(--border);border-radius:3px;color:var(--neon);font-family:'Share Tech Mono',monospace;font-size:.9rem;padding:9px 10px;cursor:pointer;text-align:left;}
 .combo-btn:hover,.combo-btn:focus{outline:none;border-color:var(--neon-mid);}
-.caret{color:var(--text-dim);flex:none;}
+/* Symbole als SVG-Masken statt Unicode-Zeichen (v3.13, Design-Kit): alte Geräte färben Zeichen wie Warndreieck oder Pfeil als buntes Emoji ein. Farbe = Textfarbe; .sym-end stellt das Symbol in Flex-Knöpfen hinter den Text. Reine Symbol-Knöpfe tragen title + aria-label. */
+.sym-warn::before,.sym-x::before,.sym-edit::before,.sym-out::before,.sym-btc::before{content:'';display:inline-block;flex:none;width:1.15em;height:1.15em;vertical-align:-.2em;background:currentColor;-webkit-mask:var(--sym) center/contain no-repeat;mask:var(--sym) center/contain no-repeat;}
+.sym-warn::before{margin-right:.45em;--sym:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3.5 21.5 20H2.5z'/%3E%3Cpath d='M12 9.5v4.5M12 17.2v.1'/%3E%3C/svg%3E");}
+.sym-x::before{--sym:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E");}
+.sym-edit::before{--sym:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 19.5l1-4L16 5l3 3L8.5 18.5z'/%3E%3Cpath d='M13.8 7.2l3 3'/%3E%3C/svg%3E");}
+.sym-out::before{margin-right:.35em;--sym:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 17L17 7M9 7h8v8'/%3E%3C/svg%3E");}
+.sym-btc::before{margin-right:.3em;--sym:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 5h5.5a3.5 3.5 0 0 1 0 7H8zM8 12h6.5a3.5 3.5 0 0 1 0 7H8zM6 5h2M6 19h2M10 2.8V5M13 2.8V5M10 19v2.2M13 19v2.2'/%3E%3C/svg%3E");}
+.sym-end::before{order:1;}
+.caret{flex:none;display:inline-block;width:1em;height:1em;background:var(--text-dim);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9.5l6 6 6-6'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9.5l6 6 6-6'/%3E%3C/svg%3E") center/contain no-repeat;}
+.meter-bars{display:inline-flex;gap:2px;margin-right:.5em;vertical-align:-.08em;}
+.meter-bars i{display:block;width:.42em;height:.85em;border:1px solid currentColor;border-radius:1px;box-sizing:border-box;}
+.meter-bars i.on{background:currentColor;}
 .combo-menu{position:absolute;left:0;right:0;top:100%;margin-top:4px;z-index:60;background:var(--card-bg);border:1px solid var(--neon-mid);border-radius:3px;max-height:190px;overflow-y:auto;box-shadow:0 0 14px rgba(0,255,204,.2);}
 .combo-opt{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--border);color:var(--text-mid);font-family:'Share Tech Mono',monospace;font-size:.85rem;letter-spacing:1px;padding:10px;cursor:pointer;}
 .combo-opt:last-child{border-bottom:0;}
@@ -182,8 +193,9 @@ tr:hover td{color:var(--neon);}
 .pill.dir-wd{color:var(--red);border-color:var(--red);}
 .pill.dup{color:var(--yellow);border-color:var(--yellow);}
 .dup-row td{background:rgba(255,204,68,.05);}
+.dup-row .muted,.dup-row .del-x{color:var(--text-mid);}   /* auf dem getönten Grund läge --text-dim unter 4,5:1 */
 .del-x{color:var(--text-dim);cursor:pointer;border:none;background:none;font-size:1rem;}
-.del-x:hover{color:var(--red);}
+.del-x:hover,.dup-row .del-x:hover{color:var(--red);}
 
 /* TOTP */
 .totp-box{font-family:'Orbitron',sans-serif;font-size:1.6rem;letter-spacing:6px;color:var(--neon);text-align:center;padding:10px;border:1px dashed var(--neon-mid);border-radius:4px;background:rgba(0,0,0,.3);user-select:all;}
@@ -366,7 +378,7 @@ html.desk .chart-wrap{-webkit-user-select:text;user-select:text;}
         </div>
         <label style="margin-top:4px" data-i18n="dash.btcUnit">Bitcoin-Einheit</label>
         <div class="seg" id="btc-unit-seg" style="max-width:280px">
-          <button data-u="btc" class="on" data-action="setBtcUnit" data-arg="btc">₿ BTC</button>
+          <button data-u="btc" class="on sym-btc" data-action="setBtcUnit" data-arg="btc">BTC</button>
           <button data-u="sat" data-action="setBtcUnit" data-arg="sat">Sats</button>
         </div>
         <div class="row" style="margin-top:10px">
@@ -389,10 +401,10 @@ html.desk .chart-wrap{-webkit-user-select:text;user-select:text;}
         <div class="seg" id="add-dir">
           <button data-d="buy" class="on" data-action="setAddDir" data-arg="buy" data-i18n="add.buy">＋ Kauf</button>
           <button data-d="sell" data-action="setAddDir" data-arg="sell" data-i18n="add.sell">－ Verkauf</button>
-          <button data-d="withdraw" data-action="setAddDir" data-arg="withdraw" data-i18n="add.withdraw">↗ Entnahme</button>
+          <button data-d="withdraw" class="sym-out" data-action="setAddDir" data-arg="withdraw" data-i18n="add.withdraw">Entnahme</button>
         </div>
         <div class="seg" id="add-type">
-          <button data-t="btc" class="on" data-action="setAddType" data-arg="btc" data-i18n="add.tBtc">₿ Bitcoin</button>
+          <button data-t="btc" class="on sym-btc" data-action="setAddType" data-arg="btc" data-i18n="add.tBtc">Bitcoin</button>
           <button data-t="gold" data-action="setAddType" data-arg="gold" data-i18n="add.tGold">Au Gold</button>
           <button data-t="silver" data-action="setAddType" data-arg="silver" data-i18n="add.tSilver">Ag Silber</button>
         </div>
@@ -400,7 +412,7 @@ html.desk .chart-wrap{-webkit-user-select:text;user-select:text;}
           <div><label data-i18n="lbl.date">Datum</label><input id="f-date" type="date"></div>
           <div id="f-cur-wrap"><label data-i18n="add.curLabel">Währung</label>
             <div class="combo">
-              <button class="combo-btn" data-action="toggleCombo" data-arg="f-cur"><span id="cb-f-cur"></span><span class="caret">▾</span></button>
+              <button class="combo-btn" data-action="toggleCombo" data-arg="f-cur"><span id="cb-f-cur"></span><span class="caret" aria-hidden="true"></span></button>
               <select class="combo-native" id="f-cur" data-change="onCurChange"><option value="EUR">EUR (€)</option><option value="USD">USD ($)</option><option value="CHF">CHF (Fr.)</option></select>
               <div id="cm-f-cur" class="combo-menu hidden"></div>
             </div></div>
@@ -415,7 +427,7 @@ html.desk .chart-wrap{-webkit-user-select:text;user-select:text;}
           <div class="row">
             <div><label id="f-btc-label">Menge BTC</label>
               <div class="seg" style="margin-bottom:6px">
-                <button id="f-btcu-btc" class="on" data-action="setInputBtcUnit" data-arg="btc">₿ BTC</button>
+                <button id="f-btcu-btc" class="on sym-btc" data-action="setInputBtcUnit" data-arg="btc">BTC</button>
                 <button id="f-btcu-sat" data-action="setInputBtcUnit" data-arg="sat">Sats</button>
               </div>
               <input id="f-btc" type="number" step="any" placeholder="0.00263717"></div>
@@ -424,7 +436,7 @@ html.desk .chart-wrap{-webkit-user-select:text;user-select:text;}
           <div id="f-kyc-wrap">
             <label id="f-kyc-label">KYC?</label>
             <div class="combo">
-              <button class="combo-btn" data-action="toggleCombo" data-arg="f-kyc"><span id="cb-f-kyc"></span><span class="caret">▾</span></button>
+              <button class="combo-btn" data-action="toggleCombo" data-arg="f-kyc"><span id="cb-f-kyc"></span><span class="caret" aria-hidden="true"></span></button>
               <select class="combo-native" id="f-kyc">
                 <option value="" data-i18n="add.kycNo">noKYC (privat / P2P / Bargeld)</option>
                 <option value="ja" data-i18n="add.kycYes">KYC-Broker (taucht im Finanzamt-Report auf)</option>
@@ -440,7 +452,7 @@ html.desk .chart-wrap{-webkit-user-select:text;user-select:text;}
             <div><label data-i18n="add.count">Stückzahl</label><input id="f-count" type="number" step="1" min="1" value="1" placeholder="1" data-input="updateMetalPreview"></div>
             <div><label data-i18n="add.denom">Stückelung (Gewicht je Stück)</label>
               <div class="combo">
-              <button class="combo-btn" data-action="toggleCombo" data-arg="f-denom"><span id="cb-f-denom"></span><span class="caret">▾</span></button>
+              <button class="combo-btn" data-action="toggleCombo" data-arg="f-denom"><span id="cb-f-denom"></span><span class="caret" aria-hidden="true"></span></button>
               <select class="combo-native" id="f-denom" data-change="onDenomChange">
                 <option value="1|oz">1 oz (Unze)</option>
                 <option value="0.5|oz">½ oz</option>
@@ -463,7 +475,7 @@ html.desk .chart-wrap{-webkit-user-select:text;user-select:text;}
             </div>
             <div><label data-i18n="add.form">Form</label>
               <div class="combo">
-                <button class="combo-btn" data-action="toggleCombo" data-arg="f-form"><span id="cb-f-form"></span><span class="caret">▾</span></button>
+                <button class="combo-btn" data-action="toggleCombo" data-arg="f-form"><span id="cb-f-form"></span><span class="caret" aria-hidden="true"></span></button>
                 <select class="combo-native" id="f-form"><option value="Münze" data-i18n="add.formCoin">Münze</option><option value="Barren" data-i18n="add.formBar">Barren</option><option value="Sonstiges" data-i18n="add.formOther">Sonstiges</option></select>
                 <div id="cm-f-form" class="combo-menu hidden"></div>
               </div>
@@ -473,7 +485,7 @@ html.desk .chart-wrap{-webkit-user-select:text;user-select:text;}
             <div><label data-i18n="add.weightPer">Gewicht je Stück</label><input id="f-qty" type="number" step="any" placeholder="z.B. 2.5" data-i18n-ph="add.qtyPh" data-input="updateMetalPreview"></div>
             <div><label data-i18n="lbl.unit">Einheit</label>
               <div class="combo">
-                <button class="combo-btn" data-action="toggleCombo" data-arg="f-unit"><span id="cb-f-unit"></span><span class="caret">▾</span></button>
+                <button class="combo-btn" data-action="toggleCombo" data-arg="f-unit"><span id="cb-f-unit"></span><span class="caret" aria-hidden="true"></span></button>
                 <select class="combo-native" id="f-unit" data-change="updateMetalPreview"><option value="g" data-i18n="add.unitG">Gramm</option><option value="oz" data-i18n="add.unitOz">Unze (31,1035 g)</option><option value="kg" data-i18n="add.unitKg">Kilogramm</option></select>
                 <div id="cm-f-unit" class="combo-menu hidden"></div>
               </div>
@@ -551,7 +563,7 @@ html.desk .chart-wrap{-webkit-user-select:text;user-select:text;}
       <div class="card">
         <h2 data-i18n="exp.nlTitle">Nachlass-Anhang (Bestandsliste für das Erben-Paket)</h2>
         <p class="muted" data-i18n-html="exp.nlIntro">Ein Blatt mit deinen aktuellen <strong>Netto-Beständen</strong> (Bitcoin, Gold, Silber mit Stückelung) im Aufbau des <strong>Nachlassplaners</strong>: Fassungsnummer, Datum, Vernichtungsvermerk. Nur Mengen, keine Preise, keine Händler, keine Standorte. Der Planer bleibt absichtlich blind für Beträge, dieses Blatt liegt ihm als Anlage der Klasse B bei.</p>
-        <p style="margin-top:8px;color:#ffcc66;font-size:0.85em" data-i18n="exp.nlWarn">⚠ Dieses Blatt nennt Bestände im Klartext. Vertraulich verwahren, getrennt von Existenzhinweis und Zugangsanleitung. Alte Fassung vernichten.</p>
+        <p class="sym-warn" style="margin-top:8px;color:#ffcc66;font-size:0.85em" data-i18n="exp.nlWarn">Dieses Blatt nennt Bestände im Klartext. Vertraulich verwahren, getrennt von Existenzhinweis und Zugangsanleitung. Alte Fassung vernichten.</p>
         <button class="btn" style="margin-top:12px" data-action="openNachlass"><svg class="ic" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h6"/><path d="M9 16h6"/></svg> <span data-i18n="exp.nlOpen">Bestandsliste erstellen</span></button>
       </div>
       <div class="card">
@@ -563,7 +575,7 @@ html.desk .chart-wrap{-webkit-user-select:text;user-select:text;}
       <div class="card">
         <h2 data-i18n="exp.backupTitle">Backup &amp; Sync (verschlüsselte Vault-Datei)</h2>
         <p class="muted" data-i18n-html="exp.backupIntro">Die <code>.vault</code>-Datei ist vollständig verschlüsselt. Leg sie in deinen <strong>Syncthing</strong>-Ordner — sie wird P2P zwischen Desktop und GrapheneOS gesynct, ohne Cloud. Auf dem anderen Gerät über „Wiederherstellen" laden. <strong>Importieren führt zusammen</strong> (neue Einträge werden ergänzt, nichts wird überschrieben), und jedes Gerät behält seine eigene Passphrase.</p>
-        <p style="margin-top:8px;color:#ffcc66;font-size:0.85em" data-i18n="exp.backupWarn">⚠ Ohne Backup ist dein Tresor verloren, wenn du die App neu installierst oder das Gerät wechselst. Exportiere regelmäßig — am besten direkt in den Syncthing-Ordner.</p>
+        <p class="sym-warn" style="margin-top:8px;color:#ffcc66;font-size:0.85em" data-i18n="exp.backupWarn">Ohne Backup ist dein Tresor verloren, wenn du die App neu installierst oder das Gerät wechselst. Exportiere regelmäßig — am besten direkt in den Syncthing-Ordner.</p>
         <div class="row" style="margin-top:12px">
           <button class="btn" data-action="exportVault"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v11"/><path d="M8 11.5l4 4 4-4"/><path d="M5 19.5h14"/></svg> <span data-i18n="exp.backupCreate">Backup erstellen</span></button>
           <button class="btn ghost" data-action="pickFile" data-arg="vault-file"><svg class="ic" viewBox="0 0 24 24"><path d="M12 21V10"/><path d="M8 13.5l4-4 4 4"/><path d="M5 4.5h14"/></svg> <span data-i18n="exp.backupRestore">Backup wiederherstellen</span></button>
@@ -589,7 +601,7 @@ html.desk .chart-wrap{-webkit-user-select:text;user-select:text;}
         </div>
         <div id="totp-setup" class="hidden">
           <p class="muted" data-i18n-html="set.totpSetup1">In <strong>Aegis</strong> hinzufügen — drei Wege, ganz ohne Kamera möglich:</p>
-          <p class="muted" data-i18n-html="set.totpSetup2">• <strong>Mit Kamera</strong> (z.B. Desktop-Bildschirm): QR scannen.<br>• <strong>Ohne Kamera, QR:</strong> „QR als Bild" speichern → in Aegis „+“ → QR-Scan → aus Galerie/Bild importieren.<br>• <strong>Ohne Kamera, manuell:</strong> „Schlüssel kopieren“ → in Aegis „Eintrag manuell hinzufügen“ → Typ <em>TOTP</em> → einfügen.</p>
+          <p class="muted" data-i18n-html="set.totpSetup2">• <strong>Mit Kamera</strong> (z.B. Desktop-Bildschirm): QR scannen.<br>• <strong>Ohne Kamera, QR:</strong> „QR als Bild" speichern › in Aegis „+“ › QR-Scan › aus Galerie/Bild importieren.<br>• <strong>Ohne Kamera, manuell:</strong> „Schlüssel kopieren“ › in Aegis „Eintrag manuell hinzufügen“ › Typ <em>TOTP</em> › einfügen.</p>
           <div class="center" style="margin:8px 0"><canvas id="totp-qr" style="background:#fff;border-radius:6px;padding:8px;max-width:240px;width:100%;image-rendering:pixelated"></canvas></div>
           <div class="secret-box" id="totp-secret"></div>
           <div class="row" style="margin-top:8px">
@@ -613,7 +625,7 @@ html.desk .chart-wrap{-webkit-user-select:text;user-select:text;}
       </div>
       <div class="card hidden" id="bio-card">
         <h2 data-i18n="set.bioTitle">Fingerabdruck-Entsperren (Android)</h2>
-        <div id="bio-alert" class="warn hidden" style="margin-bottom:12px"></div>
+        <div id="bio-alert" class="warn sym-warn hidden" style="margin-bottom:12px"></div>
         <div id="bio-off">
           <p class="muted" data-i18n-html="set.bioOffIntro">Entsperrt den Tresor mit dem Fingerabdruck des Geräts statt mit der Passphrase. <strong>Ehrlich gesagt:</strong> Ein Fingerabdruck ist bequem, aber erzwingbar — an einer Grenze oder von jemandem, der deine Hand führt. Android bindet den Schlüssel an jede starke Biometrie des Geräts: Wo eine starke Gesichtserkennung eingerichtet ist (manche Stock-Pixel; auf GrapheneOS nicht), öffnet auch sie den Tresor, nach einem Bestätigungs-Tipp. Die Passphrase bleibt der eigentliche Schutz: Sie wird nach jedem Neustart des Handys verlangt (solange der Haken unten aus ist), nach einem Passphrase-Wechsel und sobald ein neuer Fingerabdruck im System eingerichtet wird. Technisch schließt ein vom Android-Keystore verwahrter Zufallsschlüssel den Datenschlüssel auf; nichts davon gelangt in Backups.</p>
           <label class="chk" style="margin-top:12px"><input type="checkbox" id="bio-keep"> <span data-i18n="set.bioKeep">Auch nach einem Neustart des Handys mit Fingerabdruck entsperren (ab Werk aus)</span></label>
@@ -647,7 +659,7 @@ html.desk .chart-wrap{-webkit-user-select:text;user-select:text;}
         <h2 data-i18n="set.secTitle">Sicherheit</h2>
         <label data-i18n="set.autolock">Automatisch sperren nach Inaktivität</label>
         <div class="combo" style="max-width:240px;margin-bottom:14px">
-          <button class="combo-btn" data-action="toggleCombo" data-arg="set-autolock"><span id="cb-set-autolock"></span><span class="caret">▾</span></button>
+          <button class="combo-btn" data-action="toggleCombo" data-arg="set-autolock"><span id="cb-set-autolock"></span><span class="caret" aria-hidden="true"></span></button>
           <select class="combo-native" id="set-autolock" data-change="setAutolock">
             <option value="0" data-i18n="set.al0">Aus</option>
             <option value="1" data-i18n="set.al1">1 Minute</option>
@@ -676,17 +688,17 @@ html.desk .chart-wrap{-webkit-user-select:text;user-select:text;}
   <div class="help-inner">
     <div class="help-head">
       <div class="logo" data-i18n="help.title">Handbuch</div>
-      <button class="btn ghost sm" data-action="closeHelp" data-i18n="help.closeX">Schließen ✕</button>
+      <button class="btn ghost sm sym-x sym-end" data-action="closeHelp" data-i18n="help.closeX">Schließen</button>
     </div>
 
     <h2 data-i18n="help.h1">Was ist der Sachwert-Tresor?</h2>
     <p data-i18n-html="help.p1">Ein <strong>lokaler, verschlüsselter Tresor</strong> für deine Bitcoin-, Gold- und Silberbestände. Läuft komplett <strong>offline</strong> — keine Cloud, kein Server, keine Telemetrie, keine Kursabfragen übers Netz. Deine Daten verlassen das Gerät nie im Klartext. Den Tresor gibt es als <strong>Android-App (APK)</strong> und für den <strong>Linux-Desktop (Flatpak)</strong>.</p>
-    <p class="warn" data-i18n="help.warn">⚠ Es gibt keinen Reset und kein Backdoor. Vergisst du deine Passphrase, sind die Daten unwiederbringlich weg. Lege regelmäßig ein Backup an.</p>
+    <p class="warn sym-warn" data-i18n="help.warn">Es gibt keinen Reset und kein Backdoor. Vergisst du deine Passphrase, sind die Daten unwiederbringlich weg. Lege regelmäßig ein Backup an.</p>
 
     <h2 data-i18n="help.h2">Erste Schritte</h2>
     <ul data-i18n-html="help.l2">
       <li><strong>Passphrase</strong> vergeben — sie verschlüsselt den gesamten Tresor. Gut merken, sicher notieren.</li>
-      <li>Optional <strong>2FA</strong> (Aegis/TOTP) als zweite Hürde: Einstellungen → 2FA aktivieren.</li>
+      <li>Optional <strong>2FA</strong> (Aegis/TOTP) als zweite Hürde: Einstellungen › 2FA aktivieren.</li>
       <li><strong>Auto-Sperre</strong> bei Inaktivität ist in den Einstellungen einstellbar. Sie greift auch, während der Datei-Picker offen ist — eine dort gewählte Datei geht nicht verloren, der Import läuft nach dem Entsperren weiter.</li>
     </ul>
 
@@ -696,17 +708,17 @@ html.desk .chart-wrap{-webkit-user-select:text;user-select:text;}
       <li><strong>Gold/Silber:</strong> Stückzahl × Stückelung (z.B. 5 × 1 oz), Form (Münze/Barren), Feinheit, Händler.</li>
       <li><strong>KYC-Flag:</strong> markiert Käufe über einen KYC-Broker — wichtig für die saubere Trennung zum Steuertool.</li>
       <li><strong>Entnahme</strong> = Transfer/Ausgabe ohne Verkauf: reduziert den Bestand, ist aber kein steuerlicher Verkauf.</li>
-      <li>Dubletten (gleicher Typ + Datum + Menge) werden gewarnt und mit ⚠ markiert.</li>
+      <li>Dubletten (gleicher Typ + Datum + Menge) werden gewarnt und mit „Dublette?“ markiert.</li>
       <li><strong>Beträge ohne Tausenderpunkt</strong> eingeben, also 2500 oder 2500,50: Die Zahlenfelder nehmen Punkt und Komma als Dezimalzeichen, „2.500“ wäre 2,50 €. Beträge mit mehr als zwei Nachkommastellen, Sats und Stückzahlen mit Trennzeichen weist die App deshalb zurück. Nach einer solchen Meldung ist das Betragsfeld leer: den ganzen Betrag neu eingeben.</li>
     </ul>
 
     <h2 data-i18n="help.h4">Übersicht & Werte</h2>
-    <p data-i18n-html="help.p4">Netto-Bestand je Anlageklasse (Käufe − Verkäufe − Entnahmen) plus investierter Einstand. Aktuelle Preise trägst du <strong>manuell</strong> ein (bewusst keine Netz-Abfrage) oder übernimmst sie aus Mission Control (nächster Abschnitt) → daraus errechnen sich aktueller Wert und Gewinn/Verlust. Der Verlauf-Tab zeigt die Vermögensentwicklung.</p>
+    <p data-i18n-html="help.p4">Netto-Bestand je Anlageklasse (Käufe − Verkäufe − Entnahmen) plus investierter Einstand. Aktuelle Preise trägst du <strong>manuell</strong> ein (bewusst keine Netz-Abfrage) oder übernimmst sie aus Mission Control (nächster Abschnitt) › daraus errechnen sich aktueller Wert und Gewinn/Verlust. Der Verlauf-Tab zeigt die Vermögensentwicklung.</p>
 
     <h2 data-i18n="help.hRates">Kurse aus Mission Control</h2>
     <ol data-i18n-html="help.lRates">
       <li>Auf alien-investor.org <strong>Mission Control</strong> öffnen und unten die Karte „Sachwert-Tresor · Kurse kopieren“ antippen.</li>
-      <li>Im Tresor in der Übersicht ins Feld „Kurszeile aus Mission Control“ einfügen (lange drücken → Einfügen, am Desktop Strg+V).</li>
+      <li>Im Tresor in der Übersicht ins Feld „Kurszeile aus Mission Control“ einfügen (lange drücken › Einfügen, am Desktop Strg+V).</li>
       <li>Abrufzeit und Werte prüfen, „Übernehmen“.</li>
     </ol>
     <p data-i18n-html="help.pRates">Der Tresor selbst geht dabei <strong>nie ins Netz</strong> – die Kurse kommen nur über die Zwischenablage. Mission Control kopiert nur Kurse, deren Abruf höchstens 6 Minuten zurückliegt, und rechnet Gold und Silber mit dem angezeigten USD/EUR-Kurs in Euro um (COMEX-Futures, nicht der Spotpreis). Den Wechselkurs speichert der Tresor nicht. Fehlt ein Preis in der Zeile, bleibt der bisherige stehen; liegt der Abruf über einen Tag zurück, warnt die Rückfrage. Eine von Hand getippte Zeile öffnet sie mit Enter.</p>
@@ -715,15 +727,15 @@ html.desk .chart-wrap{-webkit-user-select:text;user-select:text;}
     <p class="only-desk" data-i18n-html="help.p5desk">Dein Bestand liegt verschlüsselt in einer Datei <em>dieses</em> Rechners: <code>~/.var/app/org.alieninvestor.tresor/data/sachwert-tresor/vault.aisv</code>. Sie übersteht Updates (deinstallieren + neu installieren) und geht nur mit „Lokale Daten löschen“ oder <code>flatpak uninstall --delete-data</code> verloren. Auch hier gilt: <strong>ohne <code>.vault</code>-Backup ist der Bestand unwiederbringlich weg</strong>.</p>
     <p class="no-desk" data-i18n-html="help.p5">Dein Bestand liegt verschlüsselt im geschützten App-Speicher <em>dieses</em> Geräts. Er übersteht Neustarts und Updates und geht nur mit „Lokale Daten löschen“, „App-Daten löschen“ oder Deinstallation verloren. Wichtig: <strong>ohne <code>.vault</code>-Backup ist der Bestand dann unwiederbringlich weg</strong>.</p>
     <ul data-i18n-html="help.l5">
-      <li><strong>Backup erstellen</strong> (Export & Sync) → verschlüsselte <code>.vault</code>-Datei. Leg sie in deinen Syncthing-Ordner.</li>
+      <li><strong>Backup erstellen</strong> (Export & Sync) › verschlüsselte <code>.vault</code>-Datei. Leg sie in deinen Syncthing-Ordner.</li>
       <li><strong>Syncthing</strong> synct die Datei P2P zwischen deinen Geräten — ohne Cloud.</li>
-      <li><strong>Backup wiederherstellen</strong> auf dem anderen Gerät → Datei wählen → <strong>Passphrase der Datei</strong> eingeben (die des Quell-Geräts, nicht zwingend die lokale).</li>
+      <li><strong>Backup wiederherstellen</strong> auf dem anderen Gerät › Datei wählen › <strong>Passphrase der Datei</strong> eingeben (die des Quell-Geräts, nicht zwingend die lokale).</li>
       <li><strong>Merge:</strong> Der Import <strong>führt zusammen</strong> (neue Einträge und Preisstände kommen dazu, deine lokale Passphrase bleibt). Hat das Backup Kurse von einem <strong>neueren Tag</strong> als deine, übernimmt die Übersicht sie; ein älteres Backup ändert deine Kurse nie. Nachträgliche Änderungen und Löschungen syncen <em>nicht</em> — korrigiere Einträge sonst auf beiden Geräten gleich.</li>
       <li><strong>Sperrt die App, während der Datei-Picker offen ist</strong> (Auto-Sperre), geht die gewählte Datei nicht verloren: Auf dem Sperrbildschirm erscheint „Datei gewählt — zum Importieren entsperren“, und nach dem Entsperren läuft der Import mit genau dieser Datei weiter. Gilt für <code>.vault</code>-Backups und CSV.</li>
     </ul>
 
     <h2 data-i18n="help.h6">CSV-Import</h2>
-    <p data-i18n-html="help.p6">Export & Sync → CSV importieren lädt <code>manual_buys.csv</code> (Käufe) / <code>manual_sales.csv</code> (Verkäufe) im Tresor-Format. Dubletten werden übersprungen — gefahrlos mehrfach importierbar. <strong>Broker-/Börsen-CSVs gehören dagegen direkt ins BTC-Steuertool</strong> (es hat eigene Broker-Parser) — nicht hierher.</p>
+    <p data-i18n-html="help.p6">Export & Sync › CSV importieren lädt <code>manual_buys.csv</code> (Käufe) / <code>manual_sales.csv</code> (Verkäufe) im Tresor-Format. Dubletten werden übersprungen — gefahrlos mehrfach importierbar. <strong>Broker-/Börsen-CSVs gehören dagegen direkt ins BTC-Steuertool</strong> (es hat eigene Broker-Parser) — nicht hierher.</p>
 
     <h2 data-i18n="help.h7">Steuertool-Export</h2>
     <p data-i18n-html="help.p7">Export & Sync erzeugt <code>manual_buys.csv</code> / <code>manual_sales.csv</code> exakt im Format des BTC-Steuertools (KYC-Käufe markiert, noKYC getrennt) plus <code>edelmetalle.csv</code> für die Metalle. Das Steuertool rechnet in EUR: Buchungen in USD/CHF landen nur im Export, wenn im Eintrag ein EUR-Gegenwert vom Buchungstag erfasst ist (laut Abrechnung) — sonst lässt der Export sie aus und zeigt eine Warnung.</p>
@@ -763,10 +775,10 @@ html.desk .chart-wrap{-webkit-user-select:text;user-select:text;}
   <div class="help-inner">
     <div class="help-head nl-noprint">
       <div class="logo" data-i18n="nl.title">Nachlass-Anhang</div>
-      <button class="btn ghost sm" data-action="closeNachlass" data-i18n="help.closeX">Schließen ✕</button>
+      <button class="btn ghost sm sym-x sym-end" data-action="closeNachlass" data-i18n="help.closeX">Schließen</button>
     </div>
     <div class="nl-noprint">
-      <p class="warn" data-i18n="nl.warn">⚠ Klasse B, vertraulich: Dieses Blatt nennt Bestände im Klartext. Getrennt von Existenzhinweis und Zugangsanleitung verwahren, alte Fassung vernichten. Standorte gehören nicht hierher, sondern handschriftlich in den Nachlassplaner.</p>
+      <p class="warn sym-warn" data-i18n="nl.warn">Klasse B, vertraulich: Dieses Blatt nennt Bestände im Klartext. Getrennt von Existenzhinweis und Zugangsanleitung verwahren, alte Fassung vernichten. Standorte gehören nicht hierher, sondern handschriftlich in den Nachlassplaner.</p>
       <div class="row" style="margin-top:12px;align-items:flex-end">
         <label style="flex:0 0 auto"><span data-i18n="nl.fassungLbl">Fassung</span><br><input id="nl-fassung" type="text" inputmode="numeric" maxlength="12" placeholder="1" autocomplete="off" data-input="renderNachlass" style="width:90px"></label>
         <button class="btn only-desk" data-action="printNachlass"><svg class="ic" viewBox="0 0 24 24"><path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6z"/></svg> <span data-i18n="nl.printDesk">Als PDF speichern</span></button>

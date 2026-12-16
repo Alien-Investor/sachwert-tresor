@@ -7,7 +7,7 @@
    Sachwert-Tresor — alles client-side, kein Netz, kein Tracking
    ============================================================ */
 const LS_KEY = 'ai-sachwert-vault';
-const APP_VERSION = '3.12';   // Anzeige unten in den Einstellungen; muss VERSION_NAME entsprechen (build-www.sh setzt es aus VERSION, roundtrip-test.mjs prüft es)
+const APP_VERSION = '3.13';   // Anzeige unten in den Einstellungen; muss VERSION_NAME entsprechen (build-www.sh setzt es aus VERSION, roundtrip-test.mjs prüft es)
 const enc = new TextEncoder(), dec = new TextDecoder();
 
 /* ============================ i18n ============================
@@ -29,8 +29,8 @@ const I18N = {
   "dash.valIntro":"No price lookup over the network (OpSec). Enter current prices yourself or paste the price line from Mission Control below — the value is computed locally.",
   "dash.pasteLbl":"Price line from Mission Control","dash.pastePh":"Paste here: ALIEN-KURSE/1 …",
   "dash.metalUnit":"Precious-metal unit","dash.oz":"Ounce (oz)","dash.g":"Gram (g)","dash.btcUnit":"Bitcoin unit","dash.btcPrice":"BTC price €/BTC",
-  "add.buy":"＋ Buy","add.sell":"－ Sell","add.withdraw":"↗ Withdrawal",
-  "add.tBtc":"₿ Bitcoin","add.tGold":"Au Gold","add.tSilver":"Ag Silver",
+  "add.buy":"＋ Buy","add.sell":"－ Sell","add.withdraw":"Withdrawal",
+  "add.tBtc":"Bitcoin","add.tGold":"Au Gold","add.tSilver":"Ag Silver",
   "add.kycNo":"noKYC (private / P2P / cash)","add.kycYes":"KYC broker (appears in tax report)",
   "add.count":"Count","add.denom":"Denomination (weight per piece)","add.denomOther":"Other…",
   "add.curLabel":"Currency",
@@ -55,14 +55,14 @@ const I18N = {
   "exp.importBtn":"Import CSV",
   "exp.backupTitle":"Backup & Sync (encrypted vault file)",
   "exp.backupIntro":"The <code>.vault</code> file is fully encrypted. Put it in your <strong>Syncthing</strong> folder — it syncs P2P between desktop and GrapheneOS, without cloud. On the other device, load it via “Restore”. <strong>Importing merges</strong> (new entries are added, nothing is overwritten), and each device keeps its own passphrase.",
-  "exp.backupWarn":"⚠ Without a backup your vault is lost if you reinstall the app or switch devices. Export regularly — ideally straight into the Syncthing folder.",
+  "exp.backupWarn":"Without a backup your vault is lost if you reinstall the app or switch devices. Export regularly — ideally straight into the Syncthing folder.",
   "exp.backupCreate":"Create backup","exp.backupRestore":"Restore backup",
   "exp.importPassPrompt":"Enter the passphrase of the selected backup file:","exp.importPassPh":"Passphrase of the backup file","exp.importVaultBtn":"Import",
   "set.totpTitle":"Aegis 2FA (TOTP)",
   "set.totpOffIntro":"Enable a second factor. You enter the key <strong>once into Aegis</strong> (manually or via QR reader). The key is stored encrypted in the vault and adds protection on unlock.",
   "set.totpEnable":"Enable 2FA",
   "set.totpSetup1":"Add in <strong>Aegis</strong> — three ways, all possible without a camera:",
-  "set.totpSetup2":"• <strong>With camera</strong> (e.g. desktop screen): scan the QR.<br>• <strong>Without camera, QR:</strong> save “QR as image” → in Aegis “+” → QR scan → import from gallery/image.<br>• <strong>Without camera, manual:</strong> “Copy key” → in Aegis “Add entry manually” → type <em>TOTP</em> → paste.",
+  "set.totpSetup2":"• <strong>With camera</strong> (e.g. desktop screen): scan the QR.<br>• <strong>Without camera, QR:</strong> save “QR as image” › in Aegis “+” › QR scan › import from gallery/image.<br>• <strong>Without camera, manual:</strong> “Copy key” › in Aegis “Add entry manually” › type <em>TOTP</em> › paste.",
   "set.copyKey":"Copy key","set.saveQR":"Save QR as image","set.copyQR":"Copy QR","set.otpauth":"otpauth link",
   "set.totpSetup3":"2) Aegis now shows a 6-digit code. Enter it to confirm:","set.activate":"Activate",
   "set.totpOnText":"2FA is active. On unlock, an Aegis code is additionally required. It applies only to this device — backups do not carry it.","set.totpDisable":"Disable 2FA",
@@ -86,34 +86,34 @@ const I18N = {
   "foot.line1":"Alien Investor · Sachwert-Tresor · 100% local · no cloud · no telemetry",
   "foot.line2":"Encryption: AES-256-GCM · Argon2id (64 MiB) · WebCrypto · TOTP RFC 6238",
   "foot.donate":"Charge energy · Donate",
-  "help.title":"Manual","aria.help":"Help / manual","add.qtyPh":"e.g. 2.5","help.closeX":"Close ✕","help.close":"Close",
+  "help.title":"Manual","aria.help":"Help / manual","add.qtyPh":"e.g. 2.5","help.closeX":"Close","help.close":"Close",
   "exp.nlTitle":"Estate appendix (holdings sheet for the heir package)",
   "exp.nlIntro":"One sheet with your current <strong>net holdings</strong> (Bitcoin, gold, silver with denominations) laid out like the <strong>Estate Planner</strong>: version number, date, destruction note. Quantities only, no prices, no dealers, no locations. The planner is deliberately blind to amounts; this sheet is attached to it as a class B annex.",
-  "exp.nlWarn":"⚠ This sheet states holdings in plain text. Keep it confidential, separate from the existence notice and the access guide. Destroy the old version.",
+  "exp.nlWarn":"This sheet states holdings in plain text. Keep it confidential, separate from the existence notice and the access guide. Destroy the old version.",
   "exp.nlOpen":"Create holdings sheet",
   "nl.title":"Estate appendix",
-  "nl.warn":"⚠ Class B, confidential: this sheet states holdings in plain text. Keep it separate from the existence notice and the access guide, destroy the old version. Locations do not belong here; they go handwritten into the Estate Planner.",
+  "nl.warn":"Class B, confidential: this sheet states holdings in plain text. Keep it separate from the existence notice and the access guide, destroy the old version. Locations do not belong here; they go handwritten into the Estate Planner.",
   "nl.fassungLbl":"Version","nl.printDesk":"Save as PDF","nl.save":"Save as file (.txt)",
   "nl.howtoDesk":"The sheet is saved as a PDF via the save dialog (plain text): print it, then delete the file. Raise the version number before every printout.",
   "nl.howto":"“Save as file” opens the Share dialog: pick a printer app (it prints the sheet directly) or a file target, print there and delete the file afterwards. Raise the version number before every printout.",
   "help.h1":"What is the Sachwert-Tresor?",
   "help.p1":"A <strong>local, encrypted vault</strong> for your Bitcoin, gold and silver holdings. Runs fully <strong>offline</strong> — no cloud, no server, no telemetry, no price lookups over the network. Your data never leaves the device in plaintext. The vault is available as an <strong>Android app (APK)</strong> and for the <strong>Linux desktop (Flatpak)</strong>.",
-  "help.warn":"⚠ There is no reset and no backdoor. If you forget your passphrase, the data is irretrievably lost. Make regular backups.",
+  "help.warn":"There is no reset and no backdoor. If you forget your passphrase, the data is irretrievably lost. Make regular backups.",
   "help.h2":"First steps",
-  "help.l2":"<li><strong>Passphrase</strong> — it encrypts the entire vault. Remember it well, note it down safely.</li><li>Optional <strong>2FA</strong> (Aegis/TOTP) as a second hurdle: Settings → Enable 2FA.</li><li><strong>Auto-lock</strong> on inactivity is configurable in the settings. It also applies while the file picker is open — a file chosen there is not lost, the import continues after unlocking.</li>",
+  "help.l2":"<li><strong>Passphrase</strong> — it encrypts the entire vault. Remember it well, note it down safely.</li><li>Optional <strong>2FA</strong> (Aegis/TOTP) as a second hurdle: Settings › Enable 2FA.</li><li><strong>Auto-lock</strong> on inactivity is configurable in the settings. It also applies while the file picker is open — a file chosen there is not lost, the import continues after unlocking.</li>",
   "help.h3":"Adding entries",
-  "help.l3":"<li><strong>Bitcoin:</strong> buy / sell / withdrawal — amount, paid (EUR, USD or CHF), source/destination, KYC flag. Enter the amount in <strong>BTC or sats</strong> (toggle above the field); the display unit is set in the overview.</li><li><strong>Gold/Silver:</strong> count × denomination (e.g. 5 × 1 oz), form (coin/bar), fineness, dealer.</li><li><strong>KYC flag:</strong> marks buys via a KYC broker — important for the clean separation from the tax tool.</li><li><strong>Withdrawal</strong> = transfer/spend without a sale: reduces holdings but is not a taxable sale.</li><li>Duplicates (same type + date + amount) are warned and marked with ⚠.</li><li><strong>Enter sums of money without a thousands separator</strong>, e.g. 2500 or 2500.50: the number fields take both point and comma as the decimal sign, so “2.500” would be 2.50 €. That is why the app rejects sums with more than two decimal places, and sats or counts with a separator. After such a message the field is empty: re-enter the whole sum.</li>",
+  "help.l3":"<li><strong>Bitcoin:</strong> buy / sell / withdrawal — amount, paid (EUR, USD or CHF), source/destination, KYC flag. Enter the amount in <strong>BTC or sats</strong> (toggle above the field); the display unit is set in the overview.</li><li><strong>Gold/Silver:</strong> count × denomination (e.g. 5 × 1 oz), form (coin/bar), fineness, dealer.</li><li><strong>KYC flag:</strong> marks buys via a KYC broker — important for the clean separation from the tax tool.</li><li><strong>Withdrawal</strong> = transfer/spend without a sale: reduces holdings but is not a taxable sale.</li><li>Duplicates (same type + date + amount) are warned and marked “Duplicate?”.</li><li><strong>Enter sums of money without a thousands separator</strong>, e.g. 2500 or 2500.50: the number fields take both point and comma as the decimal sign, so “2.500” would be 2.50 €. That is why the app rejects sums with more than two decimal places, and sats or counts with a separator. After such a message the field is empty: re-enter the whole sum.</li>",
   "help.h4":"Overview & values",
-  "help.p4":"Net holdings per asset class (buys − sells − withdrawals) plus invested cost. You enter current prices <strong>manually</strong> (deliberately no network lookup) or take them from Mission Control (next section) → from this, current value and profit/loss are computed. The History tab shows wealth development.",
+  "help.p4":"Net holdings per asset class (buys − sells − withdrawals) plus invested cost. You enter current prices <strong>manually</strong> (deliberately no network lookup) or take them from Mission Control (next section) › from this, current value and profit/loss are computed. The History tab shows wealth development.",
   "help.hRates":"Prices from Mission Control",
-  "help.lRates":"<li>Open <strong>Mission Control</strong> on alien-investor.org and tap the “Sachwert-Tresor · Copy Prices” card at the bottom.</li><li>In the vault, paste into the “Price line from Mission Control” field in the overview (long press → Paste, Ctrl+V on the desktop).</li><li>Check the fetch time and values, “Apply”.</li>",
+  "help.lRates":"<li>Open <strong>Mission Control</strong> on alien-investor.org and tap the “Sachwert-Tresor · Copy Prices” card at the bottom.</li><li>In the vault, paste into the “Price line from Mission Control” field in the overview (long press › Paste, Ctrl+V on the desktop).</li><li>Check the fetch time and values, “Apply”.</li>",
   "help.pRates":"The vault itself <strong>never goes online</strong> – the prices only reach it through the clipboard. Mission Control only copies prices fetched within the last 6 minutes and converts gold and silver to euros with the USD/EUR rate it shows (COMEX futures, not the spot price). The vault does not store the exchange rate. If a price is missing from the line, the previous one stays; if the fetch is more than a day old, the confirmation warns you. A line typed by hand opens it with Enter.",
   "help.h5":"Backup & Sync (important!)",
   "help.p5desk":"Your holdings live encrypted in a file on <em>this</em> computer: <code>~/.var/app/org.alieninvestor.tresor/data/sachwert-tresor/vault.aisv</code>. It survives updates (uninstall + reinstall) and is lost only with “Delete local data” or <code>flatpak uninstall --delete-data</code>. Here too: <strong>without a <code>.vault</code> backup the holdings are irretrievably gone</strong>.",
   "help.p5":"Your holdings live encrypted in <em>this</em> device's protected app storage. They survive restarts and updates and are lost only through “Delete local data”, “Clear app data” or uninstall. Important: <strong>without a <code>.vault</code> backup the holdings are irretrievably gone</strong>.",
-  "help.l5":"<li><strong>Create backup</strong> (Export & Sync) → encrypted <code>.vault</code> file. Put it in your Syncthing folder.</li><li><strong>Syncthing</strong> syncs the file P2P between your devices — without cloud.</li><li><strong>Restore backup</strong> on the other device → choose the file → enter the <strong>file's passphrase</strong> (the source device's, not necessarily the local one).</li><li><strong>Merge:</strong> the import <strong>merges</strong> (new entries and price snapshots are added, your local passphrase stays). If the backup has prices from a <strong>newer day</strong> than yours, the overview takes them over; an older backup never changes your prices. Later edits and deletions do <em>not</em> sync — otherwise correct entries identically on both devices.</li><li><strong>If the app locks while the file picker is open</strong> (auto-lock), the chosen file is not lost: the lock screen shows “File chosen — unlock to import”, and after unlocking the import continues with exactly this file. Applies to <code>.vault</code> backups and CSV.</li>",
+  "help.l5":"<li><strong>Create backup</strong> (Export & Sync) › encrypted <code>.vault</code> file. Put it in your Syncthing folder.</li><li><strong>Syncthing</strong> syncs the file P2P between your devices — without cloud.</li><li><strong>Restore backup</strong> on the other device › choose the file › enter the <strong>file's passphrase</strong> (the source device's, not necessarily the local one).</li><li><strong>Merge:</strong> the import <strong>merges</strong> (new entries and price snapshots are added, your local passphrase stays). If the backup has prices from a <strong>newer day</strong> than yours, the overview takes them over; an older backup never changes your prices. Later edits and deletions do <em>not</em> sync — otherwise correct entries identically on both devices.</li><li><strong>If the app locks while the file picker is open</strong> (auto-lock), the chosen file is not lost: the lock screen shows “File chosen — unlock to import”, and after unlocking the import continues with exactly this file. Applies to <code>.vault</code> backups and CSV.</li>",
   "help.h6":"CSV import",
-  "help.p6":"Export & Sync → Import CSV loads <code>manual_buys.csv</code> (buys) / <code>manual_sales.csv</code> (sells) in vault format. Duplicates are skipped — safe to import multiple times. <strong>Broker/exchange CSVs, by contrast, go directly into the BTC tax tool</strong> (it has its own broker parsers) — not here.",
+  "help.p6":"Export & Sync › Import CSV loads <code>manual_buys.csv</code> (buys) / <code>manual_sales.csv</code> (sells) in vault format. Duplicates are skipped — safe to import multiple times. <strong>Broker/exchange CSVs, by contrast, go directly into the BTC tax tool</strong> (it has its own broker parsers) — not here.",
   "help.h7":"Tax-tool export",
   "help.p7":"Export & Sync generates <code>manual_buys.csv</code> / <code>manual_sales.csv</code> exactly in the BTC tax tool format (KYC buys marked, noKYC separated) plus <code>edelmetalle.csv</code> for the metals. The tax tool calculates in EUR: entries in USD/CHF only make it into the export if an EUR equivalent from the transaction date is recorded in the entry (from your statement) — otherwise the export leaves them out and shows a warning.",
   "help.h8":"2FA and backups",
@@ -198,7 +198,7 @@ const T = {
   "verlauf.priceFirst":{de:"Die Linie zeigt deinen Einstand. Erster Preisstand gemerkt ({d}) — die zweite Linie mit dem Wert kommt dazu, sobald du einen geänderten Preis einträgst. Der Tresor rechnet nur mit deinen eigenen Ständen.",en:"The line shows your cost basis. First price point saved ({d}) — the second line with the value appears once you enter a changed price. The vault only uses your own entries."},
   "verlauf.priceNone":{de:"Die Linie zeigt deinen Einstand. Für eine zweite Linie mit dem Wert trage in der Übersicht Preise ein — jede Änderung merkt sich der Tresor mit Datum.",en:"The line shows your cost basis. For a second line with the value, enter prices in the overview — the vault remembers every change with its date."},
   "verlauf.priceMissing":{de:"{n} Bestand/Bestände ohne Preis fehlen in der Wertlinie.",en:"{n} holdings without a price are missing from the value line."},
-  "verlauf.noBaseHint":{de:"{n} Fremdwährungs-Buchung(en) ohne EUR-Gegenwert nicht enthalten (Eintrag bearbeiten → EUR-Gegenwert ergänzen).",en:"{n} foreign-currency entries without an EUR equivalent are not included (edit the entry to add one)."},
+  "verlauf.noBaseHint":{de:"{n} Fremdwährungs-Buchung(en) ohne EUR-Gegenwert nicht enthalten (Eintrag bearbeiten › EUR-Gegenwert ergänzen).",en:"{n} foreign-currency entries without an EUR equivalent are not included (edit the entry to add one)."},
   "exp.fxSkipped":{de:"{n} USD/CHF-Buchung(en) ohne EUR-Gegenwert nicht im Export enthalten — Eintrag bearbeiten und EUR-Gegenwert ergänzen.",en:"{n} USD/CHF entries without an EUR equivalent were left out — edit the entry and add the EUR value."},
   "err.btcMissing":{de:"BTC-Menge fehlt.",en:"BTC amount is missing."},
   "err.countMissing":{de:"Stückzahl fehlt (mind. 1).",en:"Count is missing (min. 1)."},
@@ -235,7 +235,7 @@ const T = {
   "series.btc":{de:"Bitcoin-Bestand",en:"Bitcoin holdings"},
   "series.gold":{de:"Gold-Bestand",en:"Gold holdings"},
   "series.silver":{de:"Silber-Bestand",en:"Silver holdings"},
-  "preview.totalPrefix":{de:"→ Gesamt: ",en:"→ Total: "},"preview.gross":{de:"brutto",en:"gross"},
+  "preview.totalPrefix":{de:"Gesamt: ",en:"Total: "},"preview.gross":{de:"brutto",en:"gross"},
   "dash.pricesHint":{de:"Trage oben Preise ein, um den aktuellen Wert zu sehen.",en:"Enter prices above to see the current value."},
   "rates.ask":{de:"Kurse übernehmen?",en:"Apply prices?"},
   "rates.when":{de:"Abgerufen am {d}",en:"Fetched on {d}"},
@@ -302,6 +302,7 @@ const T = {
   "err.setupShort":{de:"Passphrase zu kurz (mind. 12 Zeichen).",en:"Passphrase too short (min. 12 characters)."},
   "err.setupMismatch":{de:"Passphrasen stimmen nicht überein.",en:"Passphrases do not match."},
   "err.wrongPass":{de:"Falsche Passphrase.",en:"Wrong passphrase."},
+  "err.passEmpty":{de:"Bitte die Passphrase eingeben.",en:"Please enter the passphrase."},
   "err.fileFormat":{de:"Keine gültige Tresor-Datei.",en:"Not a valid vault file."},
   "err.fileNewer":{de:"Diese Datei stammt aus einer neueren App-Version. Bitte die App aktualisieren.",en:"This file comes from a newer app version. Please update the app."},
   "err.fileBody":{de:"Der Inhalt der Datei ist beschädigt oder wurde verändert (an der Passphrase liegt es nicht). Am Tresor wurde nichts verändert.",en:"The file content is damaged or has been altered (the passphrase is not the problem). Nothing in the vault was changed."},   // auch nach Fingerabdruck — darum nicht „Die Passphrase stimmt“ (Faktencheck v3.12)
@@ -323,7 +324,7 @@ const T = {
   "bio.on":{de:"Fingerabdruck-Entsperren aktiv",en:"Fingerprint unlock active"},
   "bio.off":{de:"Fingerabdruck-Entsperren deaktiviert",en:"Fingerprint unlock disabled"},
   "bio.rearmed":{de:"Fingerabdruck wieder aktiv",en:"Fingerprint active again"},
-  "bio.naEnrolled":{de:"Im System ist kein Fingerabdruck eingerichtet (Android-Einstellungen → Sicherheit).",en:"No fingerprint enrolled in the system (Android settings → Security)."},
+  "bio.naEnrolled":{de:"Im System ist kein Fingerabdruck eingerichtet (Android-Einstellungen › Sicherheit).",en:"No fingerprint enrolled in the system (Android settings › Security)."},
   "bio.naHardware":{de:"Dieses Gerät hat keinen Fingerabdrucksensor der Klasse „stark“ (Android-Einstufung).",en:"This device has no fingerprint sensor of Android's 'strong' class."},
   "bio.naNow":{de:"Fingerabdrucksensor derzeit nicht verfügbar.",en:"Fingerprint sensor currently unavailable."},
   "bio.wrapMismatch":{de:"Der Passphrase-Schlüssel der Tresordatei wurde verändert — Fingerabdruck verweigert. Bitte Passphrase; falls sie nicht mehr passt, das letzte Backup zurückspielen.",en:"The vault file's passphrase key was altered — fingerprint refused. Use the passphrase; if it no longer works, restore the last backup."},
@@ -331,7 +332,8 @@ const T = {
   "bio.aborted":{de:"Fingerabdruck nicht aktiviert — Vorgang durch Sperre oder Passphrase-Wechsel abgebrochen",en:"Fingerprint not enabled — interrupted by lock or passphrase change"},
   "bio.busy":{de:"Bitte erst den laufenden Fingerabdruck-Vorgang abschließen.",en:"Finish the pending fingerprint step first."},
   "bio.rearmRefused":{de:"Fingerabdruck NICHT wieder aktiviert: Seit dem Einrichten wurde im System ein Fingerabdruck registriert. Warst du das nicht selbst, prüfe die Fingerabdrücke in den Android-Einstellungen. Neu aktivieren geht in den Einstellungen.",en:"Fingerprint NOT re-enabled: a fingerprint was enrolled in the system since setup. If that was not you, check the fingerprints in Android settings. You can re-enable it in Settings."},
-  "bio.alert":{de:"⚠ Fingerabdruck-Entsperren wurde abgeschaltet: Seit dem Einrichten wurde in Android ein Fingerabdruck neu registriert. Warst du das nicht selbst, prüfe sofort die Fingerabdrücke in den Android-Einstellungen (Sicherheit) und entferne fremde. Danach kannst du den Fingerabdruck in den Einstellungen bewusst neu aktivieren.",en:"⚠ Fingerprint unlock was switched off: a fingerprint was newly enrolled in Android since setup. If that was not you, check the fingerprints in Android settings (Security) right away and remove unknown ones. Afterwards you can deliberately re-enable fingerprint unlock in Settings."},
+  "bio.enableRefused":{de:"Fingerabdruck NICHT aktiviert: Seit dem letzten Aktivieren wurde in Android ein Fingerabdruck neu registriert. Warst du das nicht selbst, prüfe die Fingerabdrücke in den Android-Einstellungen. Danach erneut aktivieren.",en:"Fingerprint NOT enabled: a fingerprint was newly enrolled in Android since it was last enabled. If that was not you, check the fingerprints in Android settings. Then enable it again."},
+  "bio.alert":{de:"Fingerabdruck-Entsperren wurde abgeschaltet: Seit dem Einrichten wurde in Android ein Fingerabdruck neu registriert. Warst du das nicht selbst, prüfe sofort die Fingerabdrücke in den Android-Einstellungen (Sicherheit) und entferne fremde. Danach kannst du den Fingerabdruck in den Einstellungen bewusst neu aktivieren.",en:"Fingerprint unlock was switched off: a fingerprint was newly enrolled in Android since setup. If that was not you, check the fingerprints in Android settings (Security) right away and remove unknown ones. Afterwards you can deliberately re-enable fingerprint unlock in Settings."},
   "bio.alertOk":{de:"Gelesen",en:"Got it"},
   "bio.held":{de:"Bewusst gesperrt: Diesmal ist die Passphrase nötig — danach gilt der Fingerabdruck wieder.",en:"Locked deliberately: the passphrase is required this time — the fingerprint works again afterwards."},
   "confirm.bioDisable":{de:"Fingerabdruck-Entsperren wirklich deaktivieren?",en:"Really disable fingerprint unlock?"},
@@ -344,7 +346,7 @@ const T = {
   "toast.migrated":{de:"Verschlüsselung auf Argon2id umgestellt",en:"Encryption switched to Argon2id"},
   "busy.migrating":{de:"Verschlüsselung wird umgestellt…",en:"Switching encryption…"},
   "busy.creating":{de:"Erstelle…",en:"Creating…"},
-  "bk.fresh":{de:"⚠ Die Verschlüsselung wurde auf Argon2id umgestellt. Deine alten Backups bleiben lesbar — ein frisches Backup im neuen Format ist trotzdem empfohlen.",en:"⚠ The encryption was switched to Argon2id. Your old backups remain readable — a fresh backup in the new format is still recommended."},
+  "bk.fresh":{de:"Die Verschlüsselung wurde auf Argon2id umgestellt. Deine alten Backups bleiben lesbar — ein frisches Backup im neuen Format ist trotzdem empfohlen.",en:"The encryption was switched to Argon2id. Your old backups remain readable — a fresh backup in the new format is still recommended."},
   "err.totp6":{de:"6-stelligen Code eingeben.",en:"Enter the 6-digit code."},
   "err.totpBad":{de:"Code falsch oder abgelaufen.",en:"Code wrong or expired."},
   "err.totpSetupBad":{de:"Code stimmt nicht. In Aegis prüfen.",en:"Code doesn't match. Check in Aegis."},
@@ -362,8 +364,8 @@ const T = {
   "err.wipeFailed":{de:"Löschen fehlgeschlagen — Tresor-Datei nicht entfernt",en:"Delete failed — vault file not removed"},
   "about":{de:"Sachwert-Tresor v{v} · AES-256-GCM · Argon2id · 100 % lokal",en:"Sachwert-Tresor v{v} · AES-256-GCM · Argon2id · 100 % local"},
   "err.vaultNewer":{de:"Hinweis: Dieser Tresor stammt aus einer neueren App-Version — bitte App aktualisieren.",en:"Note: this vault was created by a newer app version — please update the app."},
-  "bk.never":{de:"⚠ Noch kein Backup erstellt — geht dieses Gerät verloren, ist der Tresor weg. Export & Sync → Backup erstellen.",en:"⚠ No backup yet — if this device is lost, the vault is gone. Export & Sync → Create backup."},
-  "bk.stale":{de:"⚠ Letztes Backup vor {d} Tagen — seitdem {n} neue Buchung(en). Export & Sync → Backup erstellen.",en:"⚠ Last backup {d} days ago — {n} new entries since. Export & Sync → Create backup."},
+  "bk.never":{de:"Noch kein Backup erstellt — geht dieses Gerät verloren, ist der Tresor weg. Export & Sync › Backup erstellen.",en:"No backup yet — if this device is lost, the vault is gone. Export & Sync › Create backup."},
+  "bk.stale":{de:"Letztes Backup vor {d} Tagen — seitdem {n} neue Buchung(en). Export & Sync › Backup erstellen.",en:"Last backup {d} days ago — {n} new entries since. Export & Sync › Create backup."},
   "pass.s0":{de:"zu kurz (mind. 12 Zeichen)",en:"too short (min. 12 characters)"},
   "pass.s1":{de:"okay — länger ist besser",en:"okay — longer is better"},
   "pass.s2":{de:"stark",en:"strong"},
@@ -389,7 +391,7 @@ function applyI18n(){
   document.documentElement.setAttribute('lang',LANG);
   const lb=document.getElementById('lang-btn'); if(lb) lb.textContent=(LANG==='de'?'DE':'EN');
   const dl=document.getElementById('donate-link'); if(dl) dl.href='https://alien-investor.org/'+(LANG==='en'?'en/':'')+'spenden.html';   // Desktop-Hülle: genau diese zwei in LINKS
-  document.querySelectorAll('.pw-eye').forEach(b=>{ b.title=tr('pw.toggle'); });
+  document.querySelectorAll('.pw-eye').forEach(b=>{ b.title=tr('pw.toggle'); b.setAttribute('aria-label',b.title); });
   if(typeof App!=='undefined'&&App.syncCombos) App.syncCombos();   // Optionen tragen data-i18n → Knopfbeschriftung nachziehen
 }
 function setLang(l){ LANG=l; try{localStorage.setItem('ai-tresor-lang',l);}catch(_){ } applyI18n(); if(typeof App!=='undefined'&&App.relabel) App.relabel(); }
@@ -687,20 +689,26 @@ const App = (function(){
      = Abbrechen; Tab pendelt zwischen den Knöpfen; clearRendered() schließt ihn beim Sperren mit false, und JEDER Aufrufer prüft nach dem await
      seinen Zustand neu (VAULT? Eintrag noch da? editId gleich?). Text nur per textContent (pre-line macht Absätze aus \n\n). Kein Eingabefeld —
      der Tresor hat keinen Ersatz für den Systemdialog „prompt“ nötig (Unterschied zu Alien Pass). ---------- */
-  let dlgResolve=null, dlgPrev=null;
+  let dlgResolve=null, dlgPrev=null, dlgOpenedAt=0;
+  // Arm-Sperre (v3.13, wie Alien Pass v1.25 und Ausgaben-Tracker): ask() öffnet noch im Klick, der rote Knopf kann genau unter dem Finger liegen — ein Doppeltipp
+  // auf „Löschen“ bestätigte die Rückfrage damit gleich mit. Echte Tipps/Klicks (isTrusted) auf OK und den Hintergrund zählen erst DLG_ARM_MS nach dem Öffnen;
+  // „Abbrechen“, Escape und das Verwerfen beim Sperren sind nie gesperrt. evtTime: ein Tipp, der im Haupt-Thread wartete, zählt mit seiner echten Zeit.
+  const DLG_ARM_MS=400;
+  const evtTime=e=>(e&&e.timeStamp>0&&e.timeStamp<=performance.now()+50)?e.timeStamp:performance.now();
+  const dlgTooEarly=e=>!!(e&&e.isTrusted&&(e.repeat===true||evtTime(e)-dlgOpenedAt<DLG_ARM_MS));
   function ask(msg, opt){ opt=opt||{}; if(dlgResolve) return Promise.resolve(false);
-    return new Promise(res=>{ dlgResolve=res; dlgPrev=document.activeElement; $('dlg-msg').textContent=msg;
+    return new Promise(res=>{ dlgResolve=res; dlgOpenedAt=performance.now(); dlgPrev=document.activeElement; $('dlg-msg').textContent=msg;
       const b=$('dlg-ok'); b.textContent=tr(opt.ok||'dlg.ok'); b.classList.toggle('danger',!!opt.danger); $('dlg').classList.remove('hidden'); $('dlg-cancel').focus(); }); }
   function dialogClose(v){ const r=dlgResolve; if(!r) return; dlgResolve=null;
     $('dlg').classList.add('hidden'); $('dlg-msg').textContent=''; $('dlg-ok').classList.remove('danger');
     const f=dlgPrev; dlgPrev=null; if(f&&document.contains(f)&&typeof f.focus==='function'){ try{ f.focus(); }catch(_){} } r(!!v); }
-  function dialogOk(){ dialogClose(true); }
+  function dialogOk(_a,_b,e){ if(!dlgTooEarly(e)) dialogClose(true); }
   // Rückgängig/Wiederholen (v3.11): Chromiums Stapel gilt fürs ganze Dokument und kennt per Programm gesetzte Werte nicht. Gesperrt bei offener Rückfrage
   // (Strg+Z leerte sonst ein Feld im Formular HINTER dem modalen Dialog — Kit-Regel, Alien Pass v1.22 / Notes v1.9 R2c-1, gemessen run-11), gesperrt (der
   // Stapel überlebt lock(), Notes R3a-4) und wenn der Schritt ein Feld OHNE Fokus träfe (Notes R3c-3). Über Buchungen hinweg zusätzlich freshFields().
   document.addEventListener('beforeinput',ev=>{ const t=ev.inputType; if(t!=='historyUndo'&&t!=='historyRedo') return;
     if(dlgResolve||!DEK||ev.target!==document.activeElement) ev.preventDefault(); },true);
-  function dialogCancel(){ dialogClose(false); }
+  function dialogCancel(_a,_b,e){ if(!(e&&e.target&&e.target.id==='dlg'&&dlgTooEarly(e))) dialogClose(false); }   // nur der Hintergrund ist kurz gesperrt, „Abbrechen“ nie
   function dialogOpen(){ return !!dlgResolve; }
   function dialogKey(ev){ if(!dlgResolve) return false;
     if(ev.key==='Escape'){ dialogCancel(); return true; }
@@ -714,7 +722,7 @@ const App = (function(){
   const OZ_G = 31.1034768;  // Troy-Unze in Gramm
   const SATS = 1e8;         // Anzeige/Eingabe wahlweise in Sats — Datenmodell + Exporte bleiben BTC
   function btcUnit(){return VAULT&&VAULT.btcUnit==='sat'?'sat':'btc';}
-  const fmtBtc=v=>btcUnit()==='sat'?fmtNum(Math.round((v||0)*SATS),0)+' sats':fmtNum(v,8)+' ₿';
+  const fmtBtc=v=>btcUnit()==='sat'?fmtNum(Math.round((v||0)*SATS),0)+' sats':fmtNum(v,8)+' BTC';
 
   /* ---------- persistence ---------- */
   // Schlüsselgeneration VOR dem await pinnen und danach prüfen (Querfund Ausgaben-Tracker-Audit run-1 #12):
@@ -803,13 +811,30 @@ const App = (function(){
   // Der Zähler wird bei JEDEM Fehlversuch gespeichert und nur durch einen Erfolg (clearFails) gelöscht — kein Ablauf nach Zeit:
   // am entsperrten Handy kontrolliert ein Angreifer die Uhr. Vorher galt der Eintrag nur während einer laufenden Wartezeit, und
   // jeder App-Neustart danach begann wieder bei 0 — die Wartezeit wuchs nie über 2 s (Audit run-5 #2).
-  function saveLockState(){ try{ if(failCount>0) localStorage.setItem(LOCK_KEY, JSON.stringify({f:failCount,u:lockedUntil})); else localStorage.removeItem(LOCK_KEY); }catch(_){ } }
+  // Gespeichert wird max(lockedUntil, Vorab-Wartezeiten laufender Versuche) — brakeSpec unten; ohne Zähler sind auch keine Vorab-Anteile mehr offen.
+  function saveLockState(){ try{ if(failCount>0){ let u=lockedUntil; for(const t of brakeSpec) u=Math.max(u,t.u); localStorage.setItem(LOCK_KEY, JSON.stringify({f:failCount,u})); } else { brakeSpec.clear(); localStorage.removeItem(LOCK_KEY); } }catch(_){ } }
+  // Versuch VORAUS zählen (v3.13, wie Alien Pass v1.25 — NICHT rückbauen): localStorage legt Chromium erst Sekunden später auf die Platte. Wurde die App kurz nach
+  // „Falsche Passphrase“ hart beendet, fehlte der Fehlversuch nach dem Neustart. Darum zählen doUnlock und doTotp den Versuch VOR der Ableitung bzw. Code-Prüfung und
+  // speichern ihn samt der Wartezeit, die ein Fehlschlag brächte (brakePre); das Ergebnis berichtigt: ein Nicht-Fehlversuch (richtige Passphrase, kaputte Datei, kein
+  // Speicher für Argon2, andere Pforte schneller, zwischendurch gesperrt) nimmt den Vorab-Zähler zurück (brakeUndo), ein Fehlschlag setzt die Wartezeit ab jetzt
+  // (brakeFail). Gelöscht wird der Zähler weiter nur durch Erfolg (clearFails in openSession). Synchron auf der Platte ist das nicht — DATEN-INVARIANTEN.
+  // Die Vorab-Wartezeit steht NUR im Speicher: je Versuch ein Token {u} in brakeSpec, lockedUntil (RAM) bleibt unberührt. brakeUndo nimmt nur den eigenen Anteil
+  // zurück, nie eine inzwischen echt entstandene Wartezeit (Fingerabdruck öffnet die 2FA-Abfrage während einer falschen Ableitung, falscher Code setzt die Wartezeit,
+  // das Ende der Ableitung darf sie nicht löschen). loadLockState übernimmt ein eigenes Token-u nie (brakeOwn).
+  const brakeSpec=new Set();
+  const brakeOwn=u=>{ for(const t of brakeSpec) if(t.u===u) return true; return false; };
+  const brakeWait=n=>n>=3?Math.min(30,(n-2)*2)*1000:0;
+  function brakePre(){ failCount++; const t={u:failCount>=3?Date.now()+brakeWait(failCount):0}; brakeSpec.add(t); saveLockState(); return t; }
+  function brakeUndo(t){ brakeSpec.delete(t); failCount=Math.max(0,failCount-1); saveLockState(); }
+  function brakeFail(t){ brakeSpec.delete(t); if(failCount>=3) lockedUntil=Date.now()+brakeWait(failCount); saveLockState(); }
   // Übernehmen: Zähler als Maximum aus RAM und Speicher (auch nach abgelaufener Wartezeit; zweiter Tab), Wartezeit höchstens
   // 30 s voraus — ein Eintrag weit in der Zukunft (Uhr zurückgestellt, Müll) wird gekappt statt verworfen. Unplausibles → ignoriert.
+  // Kappen UND speichern (v3.13, Querfund Ausgaben-Tracker v2.0): nur beim Einlesen gekappt, blieben RAM-Wert und gespeichertes u ungekappt — nach Uhr vor,
+  // drei Fehlversuchen und Uhr zurück meldete der nächste Versuch eine Wartezeit bis zum falschen Datum. Der Zähler f bleibt unberührt (kein Ablauf nach Zeit).
   function loadLockState(){ try{ const o=JSON.parse(localStorage.getItem(LOCK_KEY)||'null'); const n=Date.now();
     if(o&&Number.isInteger(o.f)&&o.f>0&&o.f<100000){ failCount=Math.max(failCount,o.f);
-      if(Number.isFinite(o.u)&&o.u>n) lockedUntil=Math.max(lockedUntil,Math.min(o.u,n+30000)); } }catch(_){ } }
-  function noteFail(){ failCount++; if(failCount>=3) lockedUntil=Date.now()+Math.min(30,(failCount-2)*2)*1000; saveLockState(); }
+      if(Number.isFinite(o.u)&&o.u>n&&!brakeOwn(o.u)) lockedUntil=Math.max(lockedUntil,o.u); } }catch(_){ }
+    const n=Date.now(); if(lockedUntil>n+30000){ lockedUntil=n+30000; saveLockState(); } }
   function clearFails(){ failCount=0; lockedUntil=0; saveLockState(); }
   function waitMsg(){ const now=Date.now(); return now<lockedUntil ? tr('err.wait').replace('{s}',Math.ceil((lockedUntil-now)/1000)) : ''; }
 
@@ -832,7 +857,7 @@ const App = (function(){
     // Lesefehler ≠ „kein Tresor“ (Desktop-Datei): nie „Tresor anlegen“ anbieten, sonst überschriebe die App den echten Tresor
     try{ raw = vaultGet(); }
     catch(_){ screen('lock'); err('lock-err', tr('err.storeRead')); loadLockState(); return; }
-    if(!raw){ screen('setup'); setTimeout(()=>$('setup-pass1').focus(),100); bioDrop(true); }   // ohne Tresor kein Fingerabdruck-Slot
+    if(!raw){ screen('setup'); setTimeout(()=>$('setup-pass1').focus(),100); bioDrop(true,true); }   // ohne Tresor kein Fingerabdruck-Slot und keine Kanarie
     else { screen('lock'); setTimeout(()=>$('lock-pass').focus(),100); bioProbe(bioAuto); }   // bioAuto setzt erst afterGate() wieder (nach „Jetzt sperren“ kein Auto-Prompt)
     loadLockState();
     argonCheck().then(ok=>{ if(!ok) err(raw?'lock-err':'setup-err', tr('err.noArgon2')); });
@@ -876,12 +901,15 @@ const App = (function(){
     if(!raw) return boot();
     loadLockState();                               // Stand eines anderen Tabs übernehmen
     const wait=waitMsg(); if(wait){ $('lock-pass').value=''; maskInputs(); return err('lock-err',wait); }   // Bremse VOR jeder KDF-Arbeit
+    const pass=$('lock-pass').value;               // vor dem ersten await lesen: geht die App gleich in den Hintergrund, leert clearGateInputs das Feld (v3.13)
+    if(!pass) return err('lock-err',tr('err.passEmpty'));   // leer: nie ableiten, kein Fehlversuch (v3.13; vorher „Argon2 gescheitert — Speicher“)
     const btn=$('unlock-btn'), orig=btn.textContent;
     doUnlock._busy=true; btn.disabled=true; btn.textContent=tr('busy.decrypting'); renderBioGate();   // Fingerabdruck-Knopf solange aus
     const gen=bioGen;                              // gewinnt zwischendurch der Fingerabdruck, verfällt dieses Ergebnis (Alien Pass Audit run-3 #1)
+    const h0=awayMark(); let u0=null;              // Wegzeit während der Ableitung; Token des Vorab-Versuchs (beides v3.13)
     try{
       if(!await argonCheck()) return err('lock-err',tr('err.noArgon2'));   // ohne Argon2 nichts anfassen (auch kein Alt-Tresor)
-      const pass=$('lock-pass').value;
+      u0=brakePre();                               // Versuch VOR der Ableitung zählen und speichern
       const r=await openVaultText(raw, pass, bioNeedsRearm&&!!BIO&&bioMarker());
       if(r.legacy){
         // Alt-Format: den neuen KEK schon jetzt ableiten (frischer Salt), solange die Passphrase da ist.
@@ -889,6 +917,7 @@ const App = (function(){
         r.kdf={m:KDF_DEFAULT.m, t:KDF_DEFAULT.t, p:KDF_DEFAULT.p, salt:rand(16)};
         r.kek=await deriveKek(passBytes(pass), r.kdf); r.raw=raw;
       }
+      brakeUndo(u0);                               // Passphrase stimmt: kein Fehlversuch (der Zähler fällt erst in openSession, also nach dem 2FA-Code)
       if(gen!==bioGen||DEK||pendingUnlock){ $('lock-pass').value=''; maskInputs(); return; }   // eine andere Pforte hat die Sitzung schon geöffnet
       if(!r.legacy){ const bb=bioBlob();
         if(bb&&!bb.k&&bioWrapOk(bb,r.wrap)) bioAddK(r.kdf, bb.w);          // wrap-AAD hat den Kopf bestätigt, der Blob gehört zu genau diesem wrap (v3.12, Notes a3-1)
@@ -899,11 +928,13 @@ const App = (function(){
       pendingUnlock=r;
     }catch(e){
       $('lock-pass').value=''; maskInputs();                                     // Eingabe nie stehen lassen (Audit run-4 #2)
-      if(gen!==bioGen||DEK||pendingUnlock) return;                               // verspäteter Fehlversuch darf keine offene Sitzung stören
-      if(isWrongPass(e)) noteFail();                                             // nur echte Fehlversuche bremsen
+      const late=gen!==bioGen||DEK||pendingUnlock;                               // verspäteter Fehlversuch darf keine offene Sitzung stören
+      if(u0&&brakeSpec.has(u0)){ if(!late&&isWrongPass(e)) brakeFail(u0); else brakeUndo(u0); }   // nur echte Fehlversuche bremsen
+      if(late) return;
       return err('lock-err', openErrMsg(e,'err.wrongPass'));
     }
-    finally{ doUnlock._busy=false; btn.disabled=false; btn.textContent=orig; renderBioGate(); }
+    finally{ doUnlock._busy=false; btn.disabled=false; btn.textContent=orig; renderBioGate(); /(?:)/.exec(''); }   // Statics leeren: Prüfungen des Tresorinhalts laufen per Regex (v3.13)
+    if(awayTooLong(h0)){ lock(); toast(tr('toast.autolocked')); return; }   // während der Ableitung zu lange weg (Prozess eingefroren, Bildschirm aus): gleich wieder sperren
     afterGate();
   }
   // Nach bestandener Passphrase: Aegis-Wartestellung oder direkt in die Sitzung
@@ -921,10 +952,12 @@ const App = (function(){
     loadLockState();
     const wait=waitMsg(); if(wait){ $('totp-code').value=''; return err('totp-err',wait); }
     if(!/^\d{6}$/.test(code)) return err('totp-err',tr('err.totp6'));
-    doTotp._busy=true;
-    try{ if(!await totpValid(p.vault.totp.secret, code)){ $('totp-code').value=''; noteFail(); return err('totp-err',tr('err.totpBad')); } }
-    finally{ doTotp._busy=false; }
-    if(pendingUnlock!==p) return;                    // zwischendurch gesperrt
+    doTotp._busy=true; const u0=brakePre();          // Versuch VOR der Prüfung zählen (v3.13)
+    try{ const good=await totpValid(p.vault.totp.secret, code);
+      if(pendingUnlock!==p){ brakeUndo(u0); return; }   // zwischendurch gesperrt: weder zählen noch melden
+      if(!good){ $('totp-code').value=''; brakeFail(u0); return err('totp-err',tr('err.totpBad')); }
+      brakeUndo(u0); }                               // Code stimmt; gelöscht wird der Zähler in openSession (bei Alt-Dateien erst nach dem Umstellen)
+    finally{ if(brakeSpec.has(u0)) brakeFail(u0); doTotp._busy=false; }   // Wurf in der Prüfung: bleibt gezählt
     $('totp-code').value='';
     await openSession();
   }
@@ -1034,7 +1067,7 @@ const App = (function(){
   function clearGateInputs(){ GATE_IDS.forEach(id=>{ const n=$(id); if(n) n.value=''; }); maskInputs(); ['setup-meter','cp-meter'].forEach(id=>{ const m=$(id); if(m) m.textContent=''; }); }
   function enhancePassFields(){ document.querySelectorAll('input[type=password]').forEach(inp=>{ if(!inp.id||inp.closest('.pw-wrap')) return;
     const w=document.createElement('div'), b=document.createElement('button'); w.className='pw-wrap'; b.className='pw-eye'; b.type='button';
-    b.dataset.showpass=inp.id; b.setAttribute('aria-pressed','false'); b.title=tr('pw.toggle'); inp.parentNode.insertBefore(w,inp); w.append(inp,b); }); }
+    b.dataset.showpass=inp.id; b.setAttribute('aria-pressed','false'); b.title=tr('pw.toggle'); b.setAttribute('aria-label',b.title); inp.parentNode.insertBefore(w,inp); w.append(inp,b); }); }
   ['click','keydown','touchstart','scroll','mousemove'].forEach(ev=>
     document.addEventListener(ev, activity, {passive:true}));
   // Backgrounding: setTimeout pausiert in eingefrorenen WebViews — beim Zurückkehren
@@ -1043,27 +1076,39 @@ const App = (function(){
   // ist die Page Visibility API durch backgroundThrottling:false abgeschaltet, der Hauptprozess meldet minimiert/versteckt selbst).
   // Riegel bgAway gegen doppelte Signale (minimize + hide feuern beide) — sonst rückte hiddenAt nach vorn und die Wegzeit schrumpfte.
   let hiddenAt=0, bgAway=false;
+  // Wegzeit (v3.13, wie Alien Pass v1.25 — NICHT rückbauen): hideSeq zählt jedes Verstecken (bioArm unterscheidet damit eine Unterbrechung vom bewussten
+  // Abbrechen), hiddenTotal summiert die Date.now-Wegzeit, nativeTotal die uhrfeste der MainActivity ('aiaway', nur Android). awaySince(awayMark()) = Wegzeit
+  // seit der Marke, das Maximum beider Messungen. AUTH_AWAY_MS: eine Abwesenheit WÄHREND einer Ableitung (Passphrase, Fingerabdruck) verfiel bisher — der Tresor
+  // öffnete, obwohl niemand mehr davorsaß. Schwelle: Auto-Sperre, höchstens 60 s; „Auto-Sperre aus“ bleibt aus.
+  let hideSeq=0, hiddenTotal=0, nativeTotal=0; const AUTH_AWAY_MS=60000;
+  function awayMark(){ return {h:hiddenTotal, n:nativeTotal}; }
+  function awaySince(m){ const d=hiddenTotal-m.h+(bgAway&&hiddenAt?Math.max(0,Date.now()-hiddenAt):0); return Math.max(d, nativeTotal-m.n); }
+  // Auto-Sperre der offenen bzw. auf den 2FA-Code wartenden Sitzung in ms, 0 = aus; unbekannte Werte (Handbearbeitung) → Standard, nie NaN (ein Vergleich mit NaN sperrte nie)
+  function autolockMs(){ const v=VAULT||(pendingUnlock&&pendingUnlock.vault); if(!v) return 0; const m=v.autolock==null?5:Number(v.autolock); return (Number.isFinite(m)&&m>=0?m:5)*60000; }
+  function awayTooLong(m){ const a=autolockMs(); return a>0&&awaySince(m)>Math.min(AUTH_AWAY_MS,a); }
   function onHidden(){
     // Zuerst die offene Markierung melden (v3.12, Querfund Alien Pass v1.23 run-13 na-2 über Notes v1.15): bei gehaltener Maustaste in einem Gate-Feld leerte
     // clearGateInputs das Feld, bevor etwas gemeldet war — die markierte Passphrase blieb nach Frist und Entsperren in PRIMARY. Danach den Schnappschuss verwerfen.
     if(DESK&&reportSel) reportSel(); if(selForget) selForget();
     clearGateInputs();                               // vor jeder Sitzungsprüfung: gilt gerade im gesperrten Zustand
     if(DESK&&!DEK&&clipOwned&&!clipCopied) clearClip();   // gesperrt minimiert: markierte Passphrase nicht bis zur Frist liegen lassen (Notes v1.7)
-    if(bgAway) return; bgAway=true;
-    const v=VAULT||(pendingUnlock&&pendingUnlock.vault);
-    if(v) hiddenAt=Date.now();
+    if(bgAway) return; bgAway=true; hideSeq++;
+    hiddenAt=Date.now();                             // auch gesperrt: eine Ableitung kann gerade laufen (v3.13)
   }
   function onShown(){
     bgAway=false;
+    const away=hiddenAt?Date.now()-hiddenAt:0; hiddenAt=0; hiddenTotal+=away<0?1e9:away;   // Uhr zurückgestellt = Wegzeit unbekannt = lang
     if(!DEK&&!pendingUnlock){ if(bioArmed&&bioAuto&&!$('screen-lock').classList.contains('hidden')) doBio(); return; }   // zurück auf dem Sperrbildschirm
-    const v=VAULT||(pendingUnlock&&pendingUnlock.vault);
-    if(!v) return;
-    const mins = v.autolock==null?5:v.autolock;
-    const away=hiddenAt?Date.now()-hiddenAt:0; hiddenAt=0;
-    if(mins && away>mins*60000){ lock(); toast(tr('toast.autolocked')); }
+    const a=autolockMs();
+    if(a>0&&(away<0||away>a)){ lock(); toast(tr('toast.autolocked')); }   // away<0: Uhr im Hintergrund zurückgestellt — sperren statt den Zeitgeber neu zu starten (v3.13)
     else resetIdle();
   }
   document.addEventListener('visibilitychange',()=>{ if(document.hidden) onHidden(); else onShown(); });
+  // Uhrfeste Wegzeit (v3.13, wie Alien Pass v1.25 — NICHT rückbauen): Date.now hängt an der einstellbaren Systemuhr. Die MainActivity (patch-hardening.mjs) misst
+  // die Zeit zwischen onStop und onStart mit SystemClock.elapsedRealtime() (läuft im Tiefschlaf weiter) und meldet sie als Fensterereignis 'aiaway' {ms}. Ergänzt
+  // die Date.now-Messung, ersetzt sie nicht; Browser und Desktop-Hülle melden nichts. Die Reihenfolge zu visibilitychange ist nicht garantiert.
+  window.addEventListener('aiaway',ev=>{ const ms=Number(ev&&ev.ms); if(!Number.isFinite(ms)||ms<0) return; nativeTotal+=ms;
+    if(!DEK&&!pendingUnlock) return; const a=autolockMs(); if(a>0&&ms>a){ lock(); toast(tr('toast.autolocked')); } });
   // Desktop: 'blur' (Fensterwechsel) ist KEIN Hintergrund — feuert auch bei Systemdialogen (Portal-Dateidialog) → nur Gate-Hygiene
   // Gesperrt räumt der Fensterwechsel auch eine bloße Markierung (Release-Audit v3.7 B-3: sonst lag eine markierte Passphrase bis zur Frist per Mittelklick bereit).
   // Entsperrt ebenso, wenn die letzte Meldung aus einem Gate-Feld kam (Passphrase ändern, Import-Passphrase): clearGateInputs leert das Feld, die Markierung
@@ -1506,7 +1551,7 @@ const App = (function(){
       if(alt==null) return rateLabel(k)+': '+fmtEur(neu)+unit;
       const pct=Math.round((neu/alt-1)*1000)/10;   // auf die angezeigte Stelle gerundet, sonst warnt +15,0 % nicht (92000/80000−1 liegt knapp unter 0,15)
       if(Math.abs(pct)>=RATE_JUMP) jumps.push(rateLabel(k));
-      return rateLabel(k)+': '+fmtNum(alt,2)+' → '+fmtEur(neu)+unit+' ('+(pct<0?'−':'+')+fmtNum(Math.abs(pct),1)+' %)'; };
+      return rateLabel(k)+': '+fmtNum(alt,2)+' › '+fmtEur(neu)+unit+' ('+(pct<0?'−':'+')+fmtNum(Math.abs(pct),1)+' %)'; };
     if(r.btc!=null) L.push(rateRow('btc',r.btc,'/BTC'));
     if(r.gold!=null) L.push(rateRow('gold',r.gold,'/oz'));
     if(r.silver!=null) L.push(rateRow('silver',r.silver,'/oz'));
@@ -1548,7 +1593,7 @@ const App = (function(){
       const isDup=dupCount[dupKey(e)]>1;
       const dirPill = d==='buy'?'<span class="pill dir-buy">＋ '+tr('dir.buy')+'</span>'
         : d==='sell'?'<span class="pill dir-sell">－ '+tr('dir.sell')+'</span>'
-        : '<span class="pill dir-wd">↗ '+tr('dir.withdraw')+'</span>';
+        : '<span class="pill dir-wd sym-out">'+tr('dir.withdraw')+'</span>';
       const sgn = d==='buy'?'':'−';
       // Alle Eintragsfelder escapen — Einträge können aus importierten .vault-Dateien stammen
       const esc=escapeHtml, idSafe=String(e.id||'').replace(/[^0-9a-zA-Z_-]/g,'');
@@ -1562,7 +1607,7 @@ const App = (function(){
       const eurCell = d==='withdraw'?'<span class="muted">–</span>'
         :fmtMoney(e.eur,entryCur(e))+((entryCur(e)!=='EUR'&&e.eurRef>0)?' <span class="muted" style="font-size:.85em;white-space:nowrap">≈ '+fmtEur(e.eurRef)+'</span>':'');
       const dupBadge = isDup?' <span class="pill dup" title="'+tr('pill.dupTitle')+'"><svg class="ic" viewBox="0 0 24 24" style="width:.85em;height:.85em"><path d="M12 4l9 16H3L12 4z"/><path d="M12 10v4"/><path d="M12 17h.01"/></svg> '+tr('pill.dupQ')+'</span>':'';
-      return `<tr${isDup?' class="dup-row"':''}><td>${esc(e.date)}</td><td>${dirPill}</td><td>${pill}</td><td>${menge}</td><td>${detail}${e.note?' · '+esc(e.note):''}${dupBadge}</td><td>${eurCell}</td><td>${esc(e.source||'')}</td><td style="white-space:nowrap"><button class="del-x" title="${tr('tip.edit')}" data-action="editEntry" data-arg="${idSafe}">✎</button> <button class="del-x" title="${tr('tip.del')}" data-action="delEntry" data-arg="${idSafe}">✕</button></td></tr>`;
+      return `<tr${isDup?' class="dup-row"':''}><td>${esc(e.date)}</td><td>${dirPill}</td><td>${pill}</td><td>${menge}</td><td>${detail}${e.note?' · '+esc(e.note):''}${dupBadge}</td><td>${eurCell}</td><td>${esc(e.source||'')}</td><td style="white-space:nowrap"><button class="del-x sym-edit" title="${tr('tip.edit')}" aria-label="${tr('tip.edit')}" data-action="editEntry" data-arg="${idSafe}"></button> <button class="del-x sym-x" title="${tr('tip.del')}" aria-label="${tr('tip.del')}" data-action="delEntry" data-arg="${idSafe}"></button></td></tr>`;
     }).join('');
   }
   function escapeHtml(s){return (s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -2196,64 +2241,95 @@ const App = (function(){
   // ein Toast (2,2 s) ging beim Aufbau der Übersicht unter (Gerätetest 19.09.2026). Nur ein Marker, nichts Geheimes.
   const BIO_ALERT_KEY='ai-sachwert-bio-alert';
   function bioAlert(){ try{ return localStorage.getItem(BIO_ALERT_KEY)==='1'; }catch(_){ return false; } }
-  function setBioAlert(on){ try{ if(on) localStorage.setItem(BIO_ALERT_KEY,'1'); else localStorage.removeItem(BIO_ALERT_KEY); }catch(_){} if(VAULT){ renderDash(); renderSettings(); } }
+  let bioAlertSeq=0;   // zählt jedes Setzen der Warnung: bioArm erkennt damit eine Warnung, die WÄHREND seines Dialogs neu entstand
+  function setBioAlert(on){ if(on) bioAlertSeq++; try{ if(on) localStorage.setItem(BIO_ALERT_KEY,'1'); else localStorage.removeItem(BIO_ALERT_KEY); }catch(_){} if(VAULT){ renderDash(); renderSettings(); } }
   function bioAlertOk(){ setBioAlert(false); }
-  function bioAlertHtml(){ return bioAlert() ? '<div class="warn" id="bio-alert-dash" style="grid-column:1/-1">'+escapeHtml(tr('bio.alert'))+'<br><button class="btn ghost sm" style="margin-top:8px" data-action="bioAlertOk">'+escapeHtml(tr('bio.alertOk'))+'</button></div>' : ''; }
+  function bioAlertHtml(){ return bioAlert() ? '<div class="warn sym-warn" id="bio-alert-dash" style="grid-column:1/-1">'+escapeHtml(tr('bio.alert'))+'<br><button class="btn ghost sm" style="margin-top:8px" data-action="bioAlertOk">'+escapeHtml(tr('bio.alertOk'))+'</button></div>' : ''; }
   function renderBioGate(){ const b=$('bio-btn'); if(b){ b.classList.toggle('hidden',!bioArmed||bioHold()); b.disabled=!!doUnlock._busy; } }   // Riegel: Knopf verborgen
   // Slot verwerfen: JS-Blob + Marker immer, Keystore-Teil auf Wunsch (bei ungültigem Schlüssel hat das Plugin ihn schon selbst gelöscht).
-  // bioGen++ lässt laufende enroll/unlock-Vorgänge verfallen
-  function bioDrop(native){ try{ localStorage.removeItem(BIO_KEY); }catch(_){} setBioMarker(false); setBioHold(false); bioArmed=false; bioNeedsRearm=false; bioRearmDek=null; bioKeep=false; bioMismatch=false; bioGen++; if(native&&BIO){ try{ BIO.disable().catch(()=>{}); }catch(_){} } renderBioGate(); }
+  // bioGen++ lässt laufende enroll/unlock-Vorgänge verfallen. native=true → disable() = NUR der Slot, die Kanarie bleibt (v3.13: sonst fiele ein neuer Finger, der
+  // nach dem Deaktivieren registriert wird, beim nächsten Aktivieren nicht auf); all=true → forget() = Slot, Kanarie und ihr Merker — nur beim Löschen des Tresors
+  // und bei der Einrichtung ohne Tresor (vollständiger Neuanfang). Der Passphrase-Wechsel behält die Kanarie.
+  function bioDrop(native, all){ bioClear(); bioGen++; if(native&&BIO){ try{ (all?BIO.forget():BIO.disable()).catch(()=>{}); }catch(_){} } renderBioGate(); }
+  // nur die JS-Seite verwerfen, OHNE die Generation zu erhöhen: bioProbe, doBio und verspätete Antworten dürfen eine laufende Passphrase-Ableitung nicht still
+  // verwerfen (v3.13, wie Alien Pass v1.25 — bioGen++ ließ doUnlock das richtige Ergebnis ohne Meldung fallen)
+  function bioClear(){ try{ localStorage.removeItem(BIO_KEY); }catch(_){} setBioMarker(false); setBioHold(false); bioArmed=false; bioNeedsRearm=false; bioRearmDek=null; bioKeep=false; bioMismatch=false; renderBioGate(); }
+  function bioDisableNative(){ if(BIO){ try{ BIO.disable().catch(()=>{}); }catch(_){} } }   // nativer Slot weg, ebenfalls ohne bioGen++
+  // „vorhanden“ = bewaffnet ODER JS-Blob ODER Neu-Einrichtungs-Marker (v3.13): die Karte zeigt nie „aus“ ohne Deaktivieren-Knopf, solange ein Slot den nächsten
+  // Sperrbildschirm öffnen könnte (Sensor kurz nicht verfügbar, offene Neu-Einrichtung). Ein Blob, der nicht zur offenen Datei passt (wrapMismatch), öffnet nie und zählt nicht.
+  function bioPresent(){ if(bioArmed||bioMarker()) return true; const bb=bioBlob(); return !!bb&&(!WRAP||bioWrapOk(bb,WRAP,KDF)); }
   // Sperrbildschirm: nativen Zustand abgleichen. auto = Prompt sofort zeigen (nicht nach manuellem Sperren, nie im Hintergrund)
   async function bioProbe(auto){
     bioArmed=false; renderBioGate();
     if(!BIO){ if(bioBlob()||bioMarker()) bioDrop(false); return; }                     // Web-Build: kein Slot, Reste wegräumen
-    const gen=bioGen, blob=bioBlob(), marker=bioMarker();
+    const gen=bioGen, blob=bioBlob(), marker=bioMarker(); let braw=null; try{ braw=localStorage.getItem(BIO_KEY); }catch(_){}
     let st; try{ st=await BIO.status(); }catch(_){ st={enabled:false,reason:'error'}; }
-    if(gen!==bioGen||DEK||pendingUnlock) return;
     const reason=st&&st.reason;
-    bioKeep=!!(st&&st.enabled&&st.keep);   // nur Anzeige (v3.2): gilt der Slot über einen Neustart hinaus?
     // Neue Registrierung im System schlägt Neustart (Audit run-5 #1): das Plugin prüft den Kanarien-Schlüssel VOR der Boot-Kennung.
     // Kein automatisches Neu-Bewaffnen — der Nutzer aktiviert bewusst neu (und sieht, dass sich etwas geändert hat).
-    if(reason==='invalidated'){ bioDrop(false); bioMsg(tr('bio.reset')); setBioAlert(true); return; }
+    // VOR dem Generations-Riegel (v3.13): das Plugin hat Slot und Kanarie schon gelöscht, die nächste Abfrage sähe nur noch 'none' — eine verspätete Antwort
+    // (Passphrase war schneller) verlöre sonst die Warnung. Den Blob nur verwerfen, wenn er noch der abgefragte ist; bioClear statt bioDrop, siehe dort.
+    if(reason==='invalidated'){ try{ if(localStorage.getItem(BIO_KEY)===braw||gen===bioGen) bioClear(); }catch(_){} setBioAlert(true); if(gen===bioGen&&!DEK&&!pendingUnlock) bioMsg(tr('bio.reset')); return; }
+    if(gen!==bioGen) return;
+    // verspätetes 'reboot' bei offener Sitzung DERSELBEN Generation: nativ ist der Slot weg — Marker setzen, damit die nächste Passphrase neu einrichtet. Nach einer
+    // Sperre oder „Tresor löschen“ ist die Generation eine andere (sonst richtete der Marker für den neuen Tresor ungefragt ein).
+    if(DEK||pendingUnlock){ if(reason==='reboot'){ try{ localStorage.removeItem(BIO_KEY); }catch(_){} setBioMarker(true); if(VAULT) renderSettings(); } return; }
+    bioKeep=!!(st&&st.enabled&&st.keep);   // nur Anzeige (v3.2): gilt der Slot über einen Neustart hinaus?
     if(reason==='reboot'||(!blob&&marker&&reason==='none')){                             // Neustart: nativ ist der Slot schon weg; JS-Blob verwerfen, Marker + Kanarie bleiben
-      if(blob||reason==='reboot') bioDrop(false); setBioMarker(true); bioNeedsRearm=true; bioMsg(tr('bio.afterReboot')); return; }   // nativ hat status() den Slot schon gelöscht; disable() würde auch die Kanarie löschen (run-5 #1)
+      if(blob||reason==='reboot') bioClear(); setBioMarker(true); bioNeedsRearm=true; bioMsg(tr('bio.afterReboot')); return; }   // nativ hat status() den Slot schon gelöscht; die Kanarie muss den Neustart überleben (run-5 #1)
     if(!blob){ if(st&&st.enabled){ try{ BIO.disable().catch(()=>{}); }catch(_){} } setBioMarker(false); setBioHold(false); return; }   // Keystore-Rest ohne JS-Blob: aufräumen
     if(st&&st.enabled&&bioHold()){ bioArmed=true; bioNeedsRearm=false; setBioMarker(false); renderBioGate(); bioMsg(tr('bio.held')); return; }   // Riegel: Slot gilt, aber kein Knopf, kein Prompt
     if(st&&st.enabled){ bioArmed=true; bioNeedsRearm=false; setBioMarker(false); renderBioGate(); if(auto&&!document.hidden) doBio(); return; }
     if(reason==='unavailable'||reason==='error'){ bioMsg(tr('bio.naNow')); return; }     // vorübergehend (Keystore beschäftigt): Slot behalten, Passphrase
-    bioDrop(false); bioMsg(tr('bio.reset'));                                              // neuer Fingerabdruck / Schlüssel weg: bewusst neu aktivieren
+    bioClear(); bioMsg(tr('bio.reset'));                                                  // Schlüssel weg: bewusst neu aktivieren
   }
   // Slot (neu) bewaffnen: braucht einen EXTRAHIERBAREN DEK-Handle (WebCrypto-Objekt, nie Rohbytes), der danach fallen gelassen wird;
   // wrap (ct + iv) bindet den Slot an den Passphrase-Slot der Datei
   // keep (v3.2) = „Fingerabdruck auch nach Neustart“: nur beim bewussten Aktivieren wählbar (ab Werk aus), nie beim Rearm — das Plugin
   // schreibt die Wahl in den Slot und authentisiert sie in der AAD; ändern geht nur über Deaktivieren + neu Aktivieren.
-  async function bioArm(dekX, kdf, wrap, rearm, keep){
-    const gen=bioGen, secret=rand(32), wantKeep=!!keep&&!rearm;
+  async function bioArm(dekX, kdf, wrap, rearm, keep, a0){
+    // Ein Fingerabdruck-Dialog zur Zeit (v3.13): ein zweiter Aufruf ließe den ersten offen. Eine Neu-Einrichtung bleibt über den Marker vorgemerkt.
+    if(bioArm._busy||doBio._busy) return false;
+    bioArm._busy=true;
+    // hs: beim Start schon versteckt → jede Antwort gilt als Unterbrechung. al0/as0: Stand der Warnung beim Start (beim bewussten Aktivieren schon VOR dem ersten
+    // Plugin-Aufruf gemerkt, a0): der Erfolg löscht nur eine Warnung, die der Nutzer vorher gesehen hat, nie eine, die während des Dialogs entstand.
+    const gen=bioGen, hs=document.hidden?-1:hideSeq, secret=rand(32), wantKeep=!!keep&&!rearm, al0=a0?a0.al:bioAlert(), as0=a0?a0.as:bioAlertSeq;
+    let braw=null; try{ braw=localStorage.getItem(BIO_KEY); }catch(_){}
     try{
       const key=await bioKey(secret); const blob=await wrapDek(dekX, key, kdf, 'bio'); const ser=serializeBioBlob(blob, wrap.ct, wrap.iv, kdf);   // seit v3.2 mit `wi` (Alien-Pass-Audit run-8 #1), seit v3.12 mit `k`
-      // rearm:true → das Plugin richtet nur mit gültigem Kanarien-Schlüssel neu ein (sonst 'invalidated', Audit run-5 #1)
+      // Das Plugin richtet nur mit gültigem Kanarien-Schlüssel ein (rearm:true ohne Kanarie und jedes Aktivieren bei ungültiger Kanarie → 'invalidated')
       await BIO.enroll({secret:bufToB64(secret), rearm:!!rearm, keep:wantKeep, title:tr('bio.promptTitle'), subtitle:tr(rearm?'bio.promptRearm':'bio.promptEnroll'), negative:tr('btn.cancel')});
-      if(gen!==bioGen||!VAULT){ try{ BIO.disable().catch(()=>{}); }catch(_){} setBioMarker(false); toast(tr('bio.aborted')); return false; }   // zwischendurch gesperrt / Passphrase gewechselt: nichts hinterlassen — auch keinen Marker, sonst meldet die nächste Neu-Einrichtung ohne Kanarie fälschlich einen fremden Finger (Kurz-Review B)
-      localStorage.setItem(BIO_KEY, ser); setBioMarker(false); bioArmed=true; bioNeedsRearm=false; bioKeep=wantKeep; if(!rearm) setBioAlert(false); return true;   // bewusst neu aktiviert: Warnung erledigt
+      // zwischendurch gesperrt / Passphrase gewechselt: den eben angelegten Slot nativ verwerfen. Den Marker einer Neu-Einrichtung NICHT löschen (v3.13): disable()
+      // lässt die Kanarie stehen, die nächste Passphrase richtet neu ein; wer ihn inzwischen bewusst verworfen hat (bioDrop), bekommt ihn hier nicht zurück.
+      if(gen!==bioGen||!VAULT){ bioDisableNative(); if(!rearm) setBioMarker(false); toast(tr('bio.aborted')); return false; }
+      localStorage.setItem(BIO_KEY, ser); setBioMarker(false); bioArmed=true; bioNeedsRearm=false; bioKeep=wantKeep; if(!rearm&&al0&&bioAlertSeq===as0) setBioAlert(false); return true;   // bewusst neu aktiviert: die gesehene Warnung ist erledigt
     }catch(e){ const c=e&&e.message;
-      // Keystore vorübergehend nicht bereit (Kanarien-Prüfung 'error' → 'unavailable'): Neu-Einrichtung beim nächsten Entsperren erneut
-      // versuchen — Kanarie und Marker bleiben, sonst ginge der Nachweis einer neuen Registrierung verloren (Kurz-Review C)
-      if(rearm&&c==='unavailable'){ bioArmed=false; setBioMarker(true); bioNeedsRearm=true; toast(tr('bio.naNow')); return false; }
-      bioDrop(true); if(c==='invalidated') setBioAlert(true); toast(tr(c==='invalidated'?'bio.rearmRefused':c==='cancel'?'bio.cancelled':c==='lockout'?'bio.lockout':'bio.failed')); return false; }
-    finally{ secret.fill(0); }
+      // Antwort einer toten Sitzung (gesperrt, deaktiviert, Passphrase gewechselt, Tresor gelöscht; v3.13): NIE bioGen++ — sonst verwürfe eine gleichzeitig laufende
+      // Passphrase-Ableitung ihr richtiges Ergebnis still. Das Plugin hat selbst aufgeräumt; endgültig ist nur 'invalidated' (neuer Finger): bleibende Warnung,
+      // der Blob nur, wenn unverändert, und der Marker (ohne Kanarie kann die Neu-Einrichtung nicht mehr gelingen). Sonst gilt, was die Gegenseite gesetzt hat.
+      if(gen!==bioGen||!VAULT){ if(c==='invalidated'){ try{ if(localStorage.getItem(BIO_KEY)===braw) localStorage.removeItem(BIO_KEY); }catch(_){} setBioMarker(false); bioNeedsRearm=false; setBioAlert(true); } return false; }
+      // Keystore vorübergehend nicht bereit ('unavailable', Kurz-Review C) ODER unterbrochen (App zwischendurch versteckt, v3.13): Neu-Einrichtung beim nächsten
+      // Entsperren erneut versuchen — Kanarie und Marker bleiben. Nur ein bewusstes „Abbrechen“ bei sichtbarer App schaltet ab; 'error' kann dauerhaft sein und schaltet
+      // mit Hinweis ab statt bei jedem Entsperren erneut zu scheitern (die Kanarie bleibt auch dann).
+      const interrupted=c==='cancel'&&(hideSeq!==hs||document.hidden);
+      if(rearm&&(c==='unavailable'||interrupted)){ bioArmed=false; setBioMarker(true); bioNeedsRearm=true; if(c==='unavailable') toast(tr('bio.naNow')); return false; }
+      bioClear(); bioDisableNative(); if(c==='invalidated') setBioAlert(true);
+      toast(tr(c==='invalidated'?(rearm?'bio.rearmRefused':'bio.enableRefused'):c==='cancel'?'bio.cancelled':c==='lockout'?'bio.lockout':'bio.failed'), c==='invalidated'?{ms:8000}:undefined); return false; }
+    finally{ secret.fill(0); bioArm._busy=false; }
   }
   // Sperrbildschirm: Fingerabdruck → Keystore gibt den Zufallsschlüssel heraus → DEK auspacken → gleicher Abschluss wie die Passphrase
   // (afterGate: Aegis-Hürde bleibt davor). Die Passphrase-Bremse blockiert den Fingerabdruck nicht und zählt ihn nicht.
   async function doBio(){
-    if(doBio._busy||doUnlock._busy||openSession._busy||!BIO||!bioArmed||bioHold()||DEK||pendingUnlock) return; err('lock-err');   // Riegel: Passphrase-Pflicht
+    if(doBio._busy||bioArm._busy||doUnlock._busy||openSession._busy||!BIO||!bioArmed||bioHold()||DEK||pendingUnlock) return; err('lock-err');   // Riegel: Passphrase-Pflicht
     let raw; try{ raw=vaultGet(); }catch(_){ return err('lock-err', tr('err.storeRead')); }   // (am Desktop unerreichbar: BIO ist dort null)
     if(!raw) return boot();
     let f; try{ f=parseFile(raw); }catch(e){ return err('lock-err',fileErrMsg(e)); }
-    const blob=bioBlob(); if(!blob){ bioDrop(true); return; }
+    const blob=bioBlob(); if(!blob){ bioClear(); bioDisableNative(); return; }   // ohne Generationswechsel wie der catch unten
     if(!bioWrapOk(blob,f.wrap,f.kdf)){ bioArmed=false; bioMismatch=true; renderBioGate(); return bioMsg(tr('bio.wrapMismatch')); }   // fremder/veränderter Passphrase-Slot (ct ODER iv): nie übernehmen, Blob behalten (Backup-Restore heilt)
-    const gen=bioGen; doBio._busy=true; let secret=null;
+    const gen=bioGen; doBio._busy=true; let secret=null, h0=null, braw=null; try{ braw=localStorage.getItem(BIO_KEY); }catch(_){}
     try{
       const r=await BIO.unlock({title:tr('bio.promptTitle'), subtitle:tr('bio.promptUnlock'), negative:tr('bio.usePass')});
+      h0=awayMark();                                                      // Wegzeit erst ab dem Fingerabdruck: ein lange offener Dialog ist kein Grund zu sperren (v3.13)
       secret=b64Bytes(r&&r.secret); /(?:)/.exec('');   // b64Bytes prüft per Regex: das Keystore-Geheimnis stand sonst in RegExp.input (v3.12, Pass run-13 b-1 / Notes)
       if(!secret||secret.length!==32) throw new Error('invalid');
       const key=await bioKey(secret); secret.fill(0);
@@ -2264,21 +2340,23 @@ const App = (function(){
       if(gen!==bioGen||DEK||pendingUnlock) return;                        // zwischendurch gesperrt oder anders entsperrt
       pendingUnlock={legacy:false, vault:v, dek, kdf:f.kdf, wrap:f.wrap};
     }catch(e){
-      const c=e&&e.message; if(gen!==bioGen) return;
+      const c=e&&e.message;
+      // verspätet (gesperrt, Passphrase gewechselt): nur verwerfen, was nativ nichts ändert. invalidated/tampered hat das Plugin schon verarbeitet — die Warnung gilt auch jetzt (v3.13)
+      if(gen!==bioGen){ if(c==='invalidated'||c==='tampered'){ try{ if(localStorage.getItem(BIO_KEY)===braw) localStorage.removeItem(BIO_KEY); }catch(_){} setBioAlert(true); } return; }
       if(c==='cancel') return; if(c==='lockout') return err('lock-err',tr('bio.lockout'));
       if(c==='body'||c==='newer') return err('lock-err',fileErrMsg(e));    // Inhalt verändert bzw. neuere App-Version: kein Slot-Verlust, kein Fehlversuch (v3.12)
-      if(c==='reboot'){ bioDrop(false); setBioMarker(true); bioNeedsRearm=true; return bioMsg(tr('bio.afterReboot')); }   // Slot hat unlock() selbst gelöscht, Kanarie bleiben lassen
-      // 'error' = Timeout/Sensor nicht bereit im Dialog: unlock() lässt den Slot nativ stehen → hier auch nichts löschen. bioDrop(true)
-      // → disable() räumte die Kanarie ab; ein provozierter Timeout plus danach registrierter Finger bliebe sonst unbemerkt
-      // (Rückmeldung aus Alien Pass v1.6.1, N1)
+      // Ab hier OHNE Generationswechsel aufräumen (v3.13, wie Alien Pass v1.25): bioDrop() ließe eine gleichzeitig laufende Passphrase-Ableitung ihr richtiges Ergebnis still verwerfen
+      if(c==='reboot'){ bioClear(); setBioMarker(true); bioNeedsRearm=true; return bioMsg(tr('bio.afterReboot')); }   // Slot hat unlock() selbst gelöscht, Kanarie bleiben lassen
+      // 'error' = Timeout/Sensor nicht bereit im Dialog: unlock() lässt den Slot nativ stehen → hier auch nichts löschen (Rückmeldung aus Alien Pass v1.6.1, N1)
       if(c==='error'){ err('lock-err',tr('bio.naNow')); return; }
       // 'tampered' = GCM-Tag der Slot-Datei falsch (boot/keep im Klartext verändert): nie „vorübergehend“ — JS-Blob weg, bleibende Warnung,
       // Keystore-Teil bleibt bis zum nächsten bioProbe (dort räumt „enabled ohne Blob“ auf; kein Wipe HIER: das gäbe eine Lösch-Primitive
       // im Fehlerpfad, N1; Alien-Pass-Audit run-8 #16). Die Warnung bleibt unabhängig davon stehen.
-      if(c==='tampered'){ bioDrop(false); setBioAlert(true); return bioMsg(tr('bio.tampered')); }
+      if(c==='tampered'){ bioClear(); setBioAlert(true); return bioMsg(tr('bio.tampered')); }
       if(c==='invalidated') setBioAlert(true);                            // neuer Finger während die App gesperrt im Hintergrund lag: bleibende Warnung (Kurz-Review A)
-      bioDrop(c!=='invalidated'&&c!=='none'); return bioMsg(tr('bio.reset'));   // ungültiger Schlüssel, alter/fremder Blob, Manipulation
-    }finally{ doBio._busy=false; if(secret) secret.fill(0); }
+      bioClear(); if(c!=='invalidated'&&c!=='none') bioDisableNative(); return bioMsg(tr('bio.reset'));   // ungültiger Schlüssel, alter/fremder Blob, Manipulation
+    }finally{ doBio._busy=false; if(secret) secret.fill(0); /(?:)/.exec(''); }
+    if(h0&&awayTooLong(h0)){ lock(); toast(tr('toast.autolocked')); return; }   // während des Auspackens zu lange weg: gleich wieder sperren (v3.13)
     afterGate();
   }
   // Einstellungen: aktivieren (Passphrase bestätigen → extrahierbarer DEK-Handle nur für das Verpacken) / deaktivieren
@@ -2286,17 +2364,19 @@ const App = (function(){
     if(bioEnable._busy||!VAULT||!BIO) return; err('bio-err');
     if(changePass._busy) return err('bio-err',tr('bio.busy'));
     const btn=$('bio-btn-on'), orig=btn.textContent; bioEnable._busy=true; btn.disabled=true; btn.textContent=tr('busy.checking');   // Guard VOR dem ersten await
+    const a0={al:bioAlert(), as:bioAlertSeq};                              // Warnstand VOR dem ersten Plugin-Aufruf (v3.13): available() kann schon hinter einem hängenden status() warten
     try{
       let av; try{ av=await BIO.available(); }catch(_){ av={ok:false,reason:'error'}; }
       if(!av||!av.ok) return err('bio-err',tr(av&&av.reason==='noneEnrolled'?'bio.naEnrolled':(av&&(av.reason==='noHardware'||av.reason==='noStrong'))?'bio.naHardware':'bio.naNow'));
-      const pass=$('bio-pass').value; if(!pass) return err('bio-err',tr('err.cpWrong'));
+      const pass=$('bio-pass').value; if(!pass) return err('bio-err',tr('err.passEmpty'));   // leer: eigene Meldung, keine Ableitung (v3.13)
       let dekX; try{ const kek=await deriveKek(passBytes(pass), KDF); dekX=await unwrapDek(WRAP, kek, KDF, true); }catch(e){ return err('bio-err',openErrMsg(e,'err.cpWrong')); }
       if(!VAULT||!DEK) return; $('bio-pass').value='';
       const keep=!!($('bio-keep')&&$('bio-keep').checked);   // Wahl gilt nur für DIESE Aktivierung; danach wieder ab Werk aus
-      if(await bioArm(dekX, KDF, WRAP, false, keep)){ toast(tr('bio.on')); const k=$('bio-keep'); if(k) k.checked=false; }
+      if(await bioArm(dekX, KDF, WRAP, false, keep, a0)){ toast(tr('bio.on')); const k=$('bio-keep'); if(k) k.checked=false; }
     }finally{ bioEnable._busy=false; btn.disabled=false; btn.textContent=orig; $('bio-pass').value=''; maskInputs(); if(VAULT) renderSettings(); }
   }
-  async function bioDisable(){ if(!VAULT||!bioArmed||!(await ask(tr('confirm.bioDisable'),{ok:'dlg.disable',danger:true}))) return; if(!VAULT||!bioArmed) return; bioDrop(true); toast(tr('bio.off')); renderSettings(); }
+  // bioPresent statt bioArmed (v3.13): auch ein Slot, den status() gerade nicht bestätigen konnte, bzw. eine offene Neu-Einrichtung lässt sich abschalten
+  async function bioDisable(){ if(!VAULT||!bioPresent()||!(await ask(tr('confirm.bioDisable'),{ok:'dlg.disable',danger:true}))) return; if(!VAULT||!bioPresent()) return; bioDrop(true); toast(tr('bio.off')); renderSettings(); }
 
   function renderSettings(){
     const on=VAULT.totp&&VAULT.totp.enabled;
@@ -2304,7 +2384,7 @@ const App = (function(){
     const soft=document.documentElement.getAttribute('data-theme')==='soft';
     $('th-dark').classList.toggle('on',!soft);$('th-soft').classList.toggle('on',soft);
     $('set-autolock').value=String(VAULT.autolock==null?5:VAULT.autolock); syncCombo('set-autolock');
-    const bc=$('bio-card'); if(bc){ bc.classList.toggle('hidden',!BIO); $('bio-off').classList.toggle('hidden',bioArmed); $('bio-on').classList.toggle('hidden',!bioArmed);
+    const bc=$('bio-card'); if(bc){ bc.classList.toggle('hidden',!BIO); const bp=bioPresent(); $('bio-off').classList.toggle('hidden',bp); $('bio-on').classList.toggle('hidden',!bp);
       const ba=$('bio-alert'); if(ba){ ba.textContent=bioAlert()?tr('bio.alert'):''; ba.classList.toggle('hidden',!bioAlert()); }
       // zwei fertige Texte statt eines zusammengesetzten: beide tragen data-i18n, applyI18n übersetzt sie, hier wird nur umgeschaltet (v3.2)
       const bt=$('bio-on-text'), bk=$('bio-on-text-keep'); if(bt&&bk){ bt.classList.toggle('hidden',bioKeep); bk.classList.toggle('hidden',!bioKeep); } }
@@ -2317,6 +2397,7 @@ const App = (function(){
     err('cp-err');
     if(bioEnable._busy) return err('cp-err',tr('bio.busy'));        // nicht parallel zum Fingerabdruck-Aktivieren (Alien Pass Audit run-3 #5)
     const cur=$('cp-cur').value, p1=$('cp1').value, p2=$('cp2').value;
+    if(!cur)return err('cp-err',tr('err.passEmpty'));   // aktuelle Passphrase leer: nicht ableiten (v3.13)
     if(p1.length<12)return err('cp-err',tr('err.cpShort'));
     if(p1!==p2)return err('cp-err',tr('err.cpMismatch'));
     const btn=$('cp-btn'), orig=btn.textContent;
@@ -2529,7 +2610,7 @@ const App = (function(){
     // Vor jeder Taste synchron (Capture, vor der Standardaktion): Weitertippen klappt die Markierung zusammen, PRIMARY behält sie aber (Pass-Audit Runde 3)
     document.addEventListener('keydown',()=>onSel(),true);
   }
-  async function wipeLocal(){ if(!VAULT||!(await ask(tr('confirm.wipe'),{ok:'dlg.wipe',danger:true}))) return; if(!VAULT) return; bioDrop(true); backupLate=null;try{localStorage.removeItem(BIO_ALERT_KEY);}catch(_){}
+  async function wipeLocal(){ if(!VAULT||!(await ask(tr('confirm.wipe'),{ok:'dlg.wipe',danger:true}))) return; if(!VAULT) return; bioDrop(true,true); backupLate=null;try{localStorage.removeItem(BIO_ALERT_KEY);}catch(_){}
     try{ vaultDel(); }catch(_){ return toast(tr('err.wipeFailed')); }   // Desktop-Datei ließ sich nicht löschen: Tresor bleibt, nicht sperren
     dropPre3();lock();}
   // Nachgeholter Import (v3.6, Port aus Alien Pass v1.10, Gerätetest 26.09.2026): der Datei-Picker ist eine fremde Android-Activity (am Desktop
@@ -2561,18 +2642,18 @@ const App = (function(){
     if(!p){el.textContent='';return;}
     const st=passStrength(p); /(?:)/.exec('');   // split() legt die Passphrase in die RegExp-Statics, auch unter 12 Zeichen (v3.12, Pass run-13 b-3/Punkt 8)
     const col=['var(--red)','var(--orange)','var(--text-mid)','var(--neon)'][st];
-    el.innerHTML='<span style="color:'+col+'">'+'▮'.repeat(st+1)+'▯'.repeat(3-st)+' '+tr('pass.s'+st)+'</span>';
+    el.innerHTML='<span style="color:'+col+'"><span class="meter-bars" aria-hidden="true">'+'<i class="on"></i>'.repeat(st+1)+'<i></i>'.repeat(3-st)+'</span>'+tr('pass.s'+st)+'</span>';
   }
   function meterSetup(){renderMeter('setup-pass1','setup-meter');}
   function meterCp(){renderMeter('cp1','cp-meter');}
   // Backup-Erinnerung: nie gesichert ODER neue Buchungen und Export älter als 14 Tage
   function backupHintHtml(){
-    if(VAULT.needsFreshBackup) return '<div class="warn" style="grid-column:1/-1">'+tr('bk.fresh')+'</div>';
+    if(VAULT.needsFreshBackup) return '<div class="warn sym-warn" style="grid-column:1/-1">'+tr('bk.fresh')+'</div>';
     const n=VAULT.entries.length; if(!n) return '';
-    if(!VAULT.lastBackup) return '<div class="warn" style="grid-column:1/-1">'+tr('bk.never')+'</div>';
+    if(!VAULT.lastBackup) return '<div class="warn sym-warn" style="grid-column:1/-1">'+tr('bk.never')+'</div>';
     const newSince=Math.max(0,n-(VAULT.lastBackupCount||0));
     const days=Math.floor((Date.now()-Date.parse(VAULT.lastBackup+'T12:00:00Z'))/86400000);
-    if(newSince>0&&days>=14) return '<div class="warn" style="grid-column:1/-1">'+tr('bk.stale').replace('{d}',days).replace('{n}',newSince)+'</div>';
+    if(newSince>0&&days>=14) return '<div class="warn sym-warn" style="grid-column:1/-1">'+tr('bk.stale').replace('{d}',days).replace('{n}',newSince)+'</div>';
     return '';
   }
   /* ---------- Nachlass-Anhang (Bestandsliste fürs Erben-Paket) ----------
@@ -2686,7 +2767,7 @@ document.addEventListener('click',ev=>{
   if(sp){ App.togglePass(null,sp); return; }
   const el=ev.target.closest('[data-action]'); if(!el) return;
   const fn=App[el.dataset.action];
-  if(typeof fn==='function') fn(el.dataset.arg, el);
+  if(typeof fn==='function') fn(el.dataset.arg, el, ev);   // ev: Arm-Sperre der Rückfrage (v3.13)
 });
 // Auge: Fokus bleibt im Passwortfeld (Tastatur klappt nicht zu, Cursor bleibt stehen)
 document.addEventListener('mousedown',ev=>{ if(ev.target.closest('.pw-eye')) ev.preventDefault(); });
@@ -2732,7 +2813,7 @@ window.addEventListener('DOMContentLoaded',()=>{
   applyI18n();
   // Tippen auf den Hintergrund = Abbrechen (v3.5) — seit v3.11 nur, wenn auch das Drücken dort begann: im Dialog gedrückt und über dem Hintergrund
   // losgelassen (Text markieren, vom Knopf gerutscht) landet der click auf #dlg und brach die Rückfrage ab (Kit-Regel, wie Alien Pass v1.22 H-4; gemessen run-11)
-  const dg=document.getElementById('dlg'); if(dg){ let dgDown=null; dg.addEventListener('pointerdown',ev=>{ dgDown=ev.target; }); dg.addEventListener('click',ev=>{ const d=dgDown; dgDown=null; if(ev.target===dg&&d===dg) App.dialogCancel(); }); }
+  const dg=document.getElementById('dlg'); if(dg){ let dgDown=null; dg.addEventListener('pointerdown',ev=>{ dgDown=ev.target; }); dg.addEventListener('click',ev=>{ const d=dgDown; dgDown=null; if(ev.target===dg&&d===dg) App.dialogCancel(null,null,ev); }); }
   // Toast über einer offenen Auswahl-Liste (v3.12, Querfund Alien Notes v1.15 c-1 / Alien Pass v1.24): der Toast (z 200) liegt über offenen Kombi-Menüs (z 60) und
   // fing Tipps auf Einträge unter seiner Meldung ab (gemessen: „15 Minuten“ der Auto-Sperre nach „Auto-Lock: 1 Min“). Er bleibt undurchlässig — ein Tipp auf die
   // Meldung geht NUR an einen Eintrag einer offenen Liste genau darunter. NICHT die Pass-Regel per CSS (durchlässig, solange irgendeine Liste offen ist): die ließ

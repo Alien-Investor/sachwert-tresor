@@ -3,6 +3,34 @@
 Alle nennenswerten Änderungen am Sachwert-Tresor. Neueste oben.
 Format: `## vX.Y — Datum`. Android-App und Linux-Desktop teilen sich eine Codebasis.
 
+## v3.13 — 2026-12-17
+
+Pflege-Release: Sperre und Fingerabdruck-Entsperren in Randfällen, eigene Symbole, besser lesbare Schrift und eine strengere Prüfung beim Bauen. Die
+Korrekturen stammen aus den internen Security-Audits der Schwester-App Alien Pass und wurden im Tresor einzeln nachgemessen. Dateiformat und Verschlüsselung
+unverändert, keine neuen Berechtigungen. Handy und Desktop lesen denselben Tresor und dieselben Backups wie 3.12.
+- **Einmal die Passphrase nach dem Update (Android):** Die App erkennt einen Neustart des Handys jetzt zuerst an einer Kennung des Linux-Kernels. Ist das
+  Fingerabdruck-Entsperren aktiv, verlangt sie deshalb nach dem Update einmal die Passphrase und richtet den Fingerabdruck danach wieder ein. Wer
+  „auch nach Neustart“ gewählt hat, merkt davon nichts.
+- **Fehlversuche:** Ein Versuch mit der Passphrase zählt jetzt schon, bevor die App den Schlüssel ableitet. Bisher zählte er nicht, wenn die App mittendrin
+  beendet wurde. Eine zwischendurch verstellte Uhr kann die Wartezeit nicht mehr über 30 Sekunden hinaus verlängern.
+- **Leeres Feld:** Ohne Eingabe sagt die App „Bitte die Passphrase eingeben“. Bisher meldete sie beim Entsperren und beim Ändern der Passphrase eine
+  gescheiterte Schlüsselableitung, beim Aktivieren des Fingerabdrucks eine falsche Passphrase.
+- **Auto-Sperre:** Wird die Uhr zurückgestellt, während die App im Hintergrund liegt, sperrt sie beim Zurückkehren. Auf Android misst sie die Abwesenheit
+  zusätzlich mit einer Uhr, die sich nicht verstellen lässt. Wer mitten im Entsperren länger als eine Minute weg ist, findet den Tresor gesperrt vor.
+  Ist die Auto-Sperre aus, ändert sich nichts.
+- **Rückfragen:** Der bestätigende Knopf und der Tipp neben den Dialog wirken erst 0,4 Sekunden nach dem Öffnen. So kann ein Doppeltipp nicht mehr
+  versehentlich löschen. „Abbrechen“ wirkt sofort.
+- **Fingerabdruck (Android):** Die Warnung vor einem neu registrierten Fingerabdruck übersteht jetzt auch das Deaktivieren und eine Entsperrung mit der
+  Passphrase zur selben Zeit. Wurde seit dem letzten Aktivieren ein Finger registriert, lehnt die App das nächste Aktivieren einmal ab und warnt. Eine
+  unterbrochene Neu-Einrichtung nach einem Neustart holt die App bei der nächsten Passphrase nach. Die Einstellungen zeigen das Entsperren auch dann als
+  aktiv, wenn der Sensor gerade nicht bereit ist, und bieten das Deaktivieren an.
+- **Symbole:** Warnzeichen, Pfeile, Stift, Kreuz und Bitcoin-Zeichen sind jetzt eigene Symbole in der Farbe der Schrift. Manche ältere Geräte färbten die
+  bisherigen Schriftzeichen als bunte Emojis ein. Beträge stehen als „0,01 BTC“, Wege als „Export & Sync › Backup erstellen“.
+- **Lesbarkeit:** Graue und rote Schrift ist in beiden Darstellungen heller. Jede Schrift erreicht jetzt mindestens den Kontrast 4,5 : 1.
+- **Bauen und Veröffentlichen:** Die Prüfung der fertigen Android-App liest die APK mit einem eigenen Leser, der die Dateinamen so auswertet wie Android, und
+  weist mehrdeutige Einträge ab. Die Build- und Release-Skripte starten in einer bereinigten Umgebung, prüfen die Git-Konfiguration und nutzen für die
+  Prüfung Werkzeuge mit festgehaltener Prüfsumme.
+
 ## v3.12 — 2026-11-14
 
 Pflege-Release: eigenes App-Symbol, englisches Zahlenformat, eine deutlichere Kurs-Rückfrage und Korrekturen aus den internen Security-Audits der
