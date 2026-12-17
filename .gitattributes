@@ -14,7 +14,7 @@ CHANGELOG.md !filter !diff
 LICENSE !filter !diff
 
 # Auditierbarer Client-Quellcode — bewusst KLARTEXT (Open Source, offline-Prüfbarkeit).
-# Enthält KEINE Geheimnisse. Build-/Keystore-/Deploy-Skripte bleiben verschlüsselt.
+# Enthält KEINE Geheimnisse. build-apk.sh, patch-signing.mjs, make-release.sh und BUILD.md bleiben verschlüsselt.
 index.html !filter !diff
 app.js !filter !diff
 qr.js !filter !diff
@@ -24,6 +24,9 @@ package.json !filter !diff
 package-lock.json !filter !diff
 VERSION !filter !diff
 roundtrip-test.mjs !filter !diff
+# Kopierschritt für www/ (Hash-Prüfung des Fremdcodes, kein Netz/eval, keine Systemdialoge) — Klartext, weil der Desktop-Build sein Abbild ohne
+# git-crypt-Schlüssel auscheckt (v3.13, wie Alien Pass und Alien Notes). Enthält keine Pfade, Schlüssel oder Serveradressen.
+/build-www.sh !filter !diff
 vendor/** !filter !diff
 assets/** !filter !diff
 
