@@ -141,8 +141,11 @@ if [ "${TRESOR_IM_ABBILD:-}" != 1 ] && git -C "$REPO" rev-parse --is-inside-work
   # Nicht versionierte Eingaben fehlten im Abbild STILL (Pass run-13 c-7); gitignorierte Build-Ordner zeigt git status nicht. Genau die Eingaben DIESES
   # Builds (DESK_SRC + vendor/, Pass r2c-4): vom Rest unter assets/ liest er nur icon-only.png, desktop/test/ gar nicht — eine nicht versionierte
   # Datei dort blockierte ihn sonst mit falscher Begründung. Eine neue path:-Quelle im Manifest muss ohnehin in DESK_SRC stehen (Prüfung unten).
-  ST="$(git -C "$REPO" status --porcelain --untracked-files=all -- vendor $DESK_SRC)"
-  NV="$(grep '^?? ' <<<"$ST" || true)"
+  # Auch Ignoriertes („!! “, .gitignore oder .git/info/exclude) zählt, und kein Index-Merker assume-unchanged/skip-worktree darf eine Änderung verbergen (run-13 c-3)
+  ST="$(git -C "$REPO" status --porcelain --untracked-files=all --ignored -- vendor $DESK_SRC)"
+  NV="$(grep -E '^(\?\?|!!) ' <<<"$ST" || true)"
+  IM="$(git -C "$REPO" ls-files -v | grep -v '^H ' || true)"
+  [ -z "$IM" ] || { echo "FEHLER: Dateien mit Index-Merker (assume-unchanged/skip-worktree) — git status sieht ihre Änderungen nicht:" >&2; echo "$IM" >&2; exit 1; }
   [ -z "$NV" ] || { echo "FEHLER: nicht versionierte Dateien unter den Quellen — sie fehlten im Abbild von HEAD (erst committen oder entfernen):" >&2; echo "$NV" >&2; exit 1; }
   # Reste abgebrochener Läufe (Pass run-13 c-9): nach SIGKILL/Absturz läuft der trap nicht — Abbild-Ordner und Worktree-Einträge (mit dem verlinkten
   # git-crypt-Schlüssel) blieben still liegen. Melden und abbrechen, nie selbst löschen; ein laufender Build (Prozess aus .lauf lebt, gleiche Startzeit) ist kein Rest.
@@ -175,6 +178,12 @@ if [ "${TRESOR_IM_ABBILD:-}" != 1 ] && git -C "$REPO" rev-parse --is-inside-work
       || { echo "FEHLER: $P im Abbild ≠ HEAD (Filter oder Attribute beim Auschecken?)" >&2; exit 1; }
     N=$((N+1))
   done < <(git -C "$ABB/repo" ls-tree -r -z --full-tree "$HC")
+  # Ohne Schlüssel ausgecheckt bleibt eine git-crypt-Datei Chiffrat (v3.13, Release-Audit run-13 c-1: build-www.sh war im Tresor verschlüsselt — der Bau brach erst
+  # spät mit „Kann die Binärdatei nicht ausführen“ ab). Jede Quelle dieses Builds muss in .gitattributes von git-crypt ausgenommen sein.
+  for P in $DESK_SRC $(cd "$ABB/repo" && find vendor -type f); do
+    [ "$(head -c 10 "$ABB/repo/$P" | od -An -tx1 | tr -d ' \n')" != 00474954435259505400 ] \
+      || { echo "FEHLER: $P ist im Commit verschlüsselt (git-crypt), der Desktop-Build braucht Klartext — Ausnahme in .gitattributes ergänzen, git add --renormalize, committen" >&2; exit 1; }
+  done
   [ "$N" -gt 0 ] && [ "$(find "$ABB/repo" -path "$ABB/repo/.git" -prune -o \( -type f -o -type l \) -print | wc -l)" = "$N" ] \
     || { echo "FEHLER: Abbild trägt andere Dateien als die $N versionierten" >&2; exit 1; }
   echo "Abbild von HEAD $(git -C "$ABB/repo" rev-parse --short HEAD) = Blobs von HEAD: $ABB/repo"

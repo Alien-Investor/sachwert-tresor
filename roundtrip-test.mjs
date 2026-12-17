@@ -47,6 +47,13 @@ const ITER = 600000;
     for(const n of ['git_konfig_ok','git_objekte_ok']) if(!new RegExp('^\\s*'+n+'\\s+\\S','m').test(rest)) throw new Error(`${n} wird in ${f} nicht aufgerufen`);
     teile[f]=r; }
   const ff=Object.keys(teile); for(const n of ['git','git_konfig_ok','git_objekte_ok']) for(const f of ff.slice(1)) if(teile[f][n]!==teile[ff[0]][n]) throw new Error(`${n}() in ${f} weicht von ${ff[0]} ab`);
+  // Desktop-Quellen sind im Commit Klartext (v3.13, Audit run-13 c-1): das Abbild wird ohne git-crypt-Schlüssel ausgecheckt — eine verschlüsselte Quelle ließ den Bau
+  // scheitern. Maßgeblich ist das letzte passende Muster in .gitattributes.
+  { const db=readFileSync('desktop/build-desktop.sh','utf8'), q=(db.match(/^DESK_SRC="([^"]+)"/m)||[])[1]?.split(/\s+/).filter(Boolean)||[]; if(q.length<8) throw new Error('DESK_SRC nicht lesbar');
+    const reg=readFileSync('.gitattributes','utf8').split('\n').filter(l=>l.trim()&&!l.startsWith('#')).map(l=>l.trim().split(/\s+/));
+    const passt=(m,p)=>m==='*'||(m.endsWith('/**')?p.startsWith(m.slice(0,-2).replace(/^\//,'')):m.startsWith('/')?m.slice(1)===p:m.includes('/')?m===p:p.split('/').pop()===m);
+    for(const p of [...q,'vendor/hash-wasm/argon2.umd.min.js']){ const r=reg.filter(([m])=>passt(m,p)).pop(); if(!r||!r.includes('!filter')) throw new Error(p+' ist git-crypt-verschlüsselt, der Desktop-Build braucht Klartext (.gitattributes)'); }
+    console.log('  ✓ Alle '+q.length+' Desktop-Quellen und vendor/ sind von git-crypt ausgenommen'); }
   console.log('  ✓ Git-Prüfblock (git, git_konfig_ok, git_objekte_ok) in '+(enc?ff.length+' von 3 Skripten (Rest verschlüsselt)':'allen drei Skripten')+' wortgleich und aufgerufen'); }
 
 const bufToB64 = buf => Buffer.from(new Uint8Array(buf)).toString('base64');
