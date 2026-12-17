@@ -1000,7 +1000,10 @@ const App = (function(){
   function activity(){ if(!DEK&&!pendingUnlock) return; const n=Date.now(), d=n-lastActivity; if(d>=0&&d<5000) return; lastActivity=n; resetIdle(); }   // d<0: Uhr zurückgestellt — sonst verlängerte Aktivität die Sperre bis zum alten Stand nicht mehr (run-13 A-2)
 
   function enterApp(){ if(DESK&&clipOwned) clearClip();   // markierte Passphrase vom Sperr-/Einrichtungsbildschirm nicht mit in die Sitzung nehmen (Notes leaveGate)
-    screen('app'); tab('dash'); renderAll(); resetIdle(); adoptPrices(); enterLate(); }
+    screen('app'); tab('dash'); renderAll(); resetIdle(); adoptPrices();
+    // Die Frist der gemerkten Datei endet mit dem Entsperren: danach darf runLate() warten, ohne dass sie still verfällt (run-13 R3-1). d<0: Uhr zurückgestellt = verfallen (run-6 #4)
+    if(pendingFile){ const d=Date.now()-pendingFile.at; if(d<0||d>PENDING_FILE_MS) pendingFile=null; }
+    enterLate(); }
   // Vorgemerktes (Import-Datei, Hinweis zum Speichern, Backup-Stempel) erst verbrauchen, wenn feststeht, dass die Sitzung offen bleibt: die App ist sichtbar, und eine während
   // der Ableitung aufgelaufene Wegzeit hat nicht gleich wieder gesperrt — sonst ging es dabei still verloren (run-13 A2-1). Im Hintergrund wartet es auf onShown().
   let lateTimer=null, lateDue=false; const LATE_MS=150;
@@ -2413,7 +2416,7 @@ const App = (function(){
       const ba=$('bio-alert'); if(ba){ ba.textContent=bioAlert()?tr('bio.alert'):''; ba.classList.toggle('hidden',!bioAlert()); }
       // drei fertige Texte statt eines zusammengesetzten: alle tragen data-i18n, applyI18n übersetzt sie, hier wird nur umgeschaltet (v3.2)
       const bt=$('bio-on-text'), bk=$('bio-on-text-keep'); const bv=$('bio-on-text-pending'); if(bt&&bk&&bv){ const pend=!bioArmed&&bioMarker();   // Neu-Einrichtung steht aus: kein Slot, also nicht „Aktiv“ (run-13 R2b-4)
-        bv.classList.toggle('hidden',!pend); bt.classList.toggle('hidden',pend||bioKeep); bk.classList.toggle('hidden',pend||!bioKeep); } }
+        const bi=$('bio-on-ic'); if(bi) bi.classList.toggle('hidden',pend); bv.classList.toggle('hidden',!pend); bt.classList.toggle('hidden',pend||bioKeep); bk.classList.toggle('hidden',pend||!bioKeep); } }
     $('about-line').textContent=tr('about').replace('{v}',APP_VERSION)+(DESK?' · Linux-Desktop (Flatpak)':'');   // Versionszeile ganz unten (einheitlich mit Alien Pass)
   }
 
@@ -2649,7 +2652,7 @@ const App = (function(){
   let pendingFile=null; const PENDING_FILE_MS=5*60000;
   function deferFile(ev){ const t=ev&&ev.target, f=t&&t.files&&t.files[0]; if(!f||VAULT) return false;
     pendingFile={id:t.id, file:f, at:Date.now()}; try{ t.value=''; }catch(_){} toast(tr('imp.deferred'),{ms:8000}); return true; }
-  function runPendingFile(){ const p=pendingFile; pendingFile=null; if(!p||!VAULT) return; const d=Date.now()-p.at; if(d<0||d>PENDING_FILE_MS) return;   // d<0: zurückgestellte Uhr = verfallen (run-6 #4)
+  function runPendingFile(){ const p=pendingFile; pendingFile=null; if(!p||!VAULT) return;   // Frist: enterApp()
     const fn=p.id==='csv-file'?importCsv:p.id==='vault-file'?importVault:null; if(!fn) return;
     tab('export'); fn({target:{id:p.id, files:[p.file], value:''}}); }
   function pickFile(id){const el=$(id);if(el)el.click();}

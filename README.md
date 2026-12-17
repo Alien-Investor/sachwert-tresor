@@ -288,8 +288,9 @@ zusätzlich das **Entsperren per Fingerabdruck** einschalten (siehe [Sicherheit]
     leert aber getippte Passphrasen. Kein Fingerabdruck. Die Hülle besteht aus drei kleinen Dateien (`desktop/main.js`, `desktop/preload.js`,
     `desktop/atomic.js`) plus Electron. Muster und Härtung stammen aus Alien Pass (dort drei interne Audits); die Hülle des Tresors wird mit Tests in
     der echten Hülle geprüft, mit v3.7 kam ein internes Security-Audit der Änderungen dazu, vor v3.10 ein gezieltes internes Audit in vier
-    Runden, vor v3.11 und vor v3.12 je ein internes Release-Audit der Änderungen in zwei Runden mit Nachprüfung; v3.11 und v3.12 übernehmen dazu
-    Funde aus den internen Audits der Schwester-Apps (Alien Pass und Alien Notes, mit v3.12 auch Alien Fitness und BTC Steuertool).
+    Runden, vor v3.11, v3.12 und v3.13 je ein internes Release-Audit der Änderungen in zwei Runden mit Nachprüfung; v3.11 bis v3.13 übernehmen dazu
+    Funde aus den internen Audits der Schwester-Apps (Alien Pass und Alien Notes, mit v3.12 auch Alien Fitness und BTC Steuertool, mit v3.13 Alien Pass
+    und Ausgaben-Tracker).
 
 ## Open Source & selbst prüfen
 
