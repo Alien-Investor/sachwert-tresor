@@ -939,7 +939,7 @@ const App = (function(){
   }
   // Nach bestandener Passphrase: Aegis-Wartestellung oder direkt in die Sitzung
   function afterGate(){
-    $('lock-pass').value=''; bioMsg(''); bioAuto=true; setBioHold(false);   // Passphrase/Fingerabdruck bestanden: Riegel gelöst
+    $('lock-pass').value=''; bioMsg(''); bioAuto=true; setBioHold(false); openAt=performance.now();   // Passphrase/Fingerabdruck bestanden: Riegel gelöst
     const v=pendingUnlock&&pendingUnlock.vault; if(!v) return;
     if((v.version||1)>VAULT_VERSION) setTimeout(()=>toast(tr('err.vaultNewer')),600);   // nur warnen, nicht blockieren
     if(v.totp && v.totp.enabled){ screen('totp'); $('totp-code').value=''; err('totp-err'); resetIdle(); setTimeout(()=>$('totp-code').focus(),100); return; }   // Idle-Sperre gilt auch in der Wartestellung
@@ -993,7 +993,7 @@ const App = (function(){
     if(!mins) return;                                // 0 = Auto-Lock aus
     idleTimer=setTimeout(()=>{ clearIdle(); lock(); toast(tr('toast.autolocked')); }, mins*60000);
   }
-  function activity(){ if(!DEK&&!pendingUnlock) return; const n=Date.now(); if(n-lastActivity<5000) return; lastActivity=n; resetIdle(); }
+  function activity(){ if(!DEK&&!pendingUnlock) return; const n=Date.now(), d=n-lastActivity; if(d>=0&&d<5000) return; lastActivity=n; resetIdle(); }   // d<0: Uhr zurückgestellt — sonst verlängerte Aktivität die Sperre bis zum alten Stand nicht mehr (run-13 A-2)
 
   function enterApp(){ if(DESK&&clipOwned) clearClip();   // markierte Passphrase vom Sperr-/Einrichtungsbildschirm nicht mit in die Sitzung nehmen (Notes leaveGate)
     screen('app'); tab('dash'); renderAll(); resetIdle(); adoptPrices(); runPendingFile();
@@ -1024,7 +1024,8 @@ const App = (function(){
     // dlgPrev vorher leeren (v3.12, run-12 d-H2): dialogClose fokussierte sonst beim Sperren das Feld von vor der Rückfrage neu, Chromium stellte dessen
     // Markierung wieder her — nach clearClip und ungemeldet
     chartState=null;                                     // aus Klartext abgeleitete Zeitreihe nicht im Heap lassen
-    ['f-src-btc','f-src-metal','f-date','import-pass','totp-code','totp-verify','cp-cur','cp1','cp2',
+    ['lock-pass','f-src-btc','f-src-metal','f-date','import-pass','totp-code','totp-verify',   // lock-pass: Sperre direkt nach der Ableitung (run-13 A-3)
+     'cp-cur','cp1','cp2',
      'nl-fassung','price-btc','price-gold','price-silver','price-paste'].forEach(i=>{const el=$(i);if(el)el.value='';});
     pasteLast=''; pasteMsgKey=''; pasteMsgArg=''; priceMsgKey=''; priceBad={}; editPre={}; clearTimeout(savePrices._t); savePrices._t=null; savePrices._f=null; savePrices._base=null;
     $('totp-secret').textContent=''; App._otpauth='';
@@ -1080,8 +1081,12 @@ const App = (function(){
   // Abbrechen), hiddenTotal summiert die Date.now-Wegzeit, nativeTotal die uhrfeste der MainActivity ('aiaway', nur Android). awaySince(awayMark()) = Wegzeit
   // seit der Marke, das Maximum beider Messungen. AUTH_AWAY_MS: eine Abwesenheit WÄHREND einer Ableitung (Passphrase, Fingerabdruck) verfiel bisher — der Tresor
   // öffnete, obwohl niemand mehr davorsaß. Schwelle: Auto-Sperre, höchstens 60 s; „Auto-Sperre aus“ bleibt aus.
-  let hideSeq=0, hiddenTotal=0, nativeTotal=0; const AUTH_AWAY_MS=60000;
-  function awayMark(){ return {h:hiddenTotal, n:nativeTotal}; }
+  // Dieselbe Schwelle gilt beim Zurückkehren (awayLimit, Audit run-13 A-1), wenn die Sitzung beim Verstecken noch zu war (hidOpen: die Ableitung wurde im
+  // Hintergrund fertig) oder erst seit höchstens 2 s offen ist (openAt: Argon2 blockiert den Haupt-Thread, aufgelaufene Meldungen kommen erst nach dem Öffnen an).
+  let hideSeq=0, hiddenTotal=0, nativeTotal=0, hidOpen=true, openAt=-1e9; const AUTH_AWAY_MS=60000;
+  function awayLimit(a){ return hidOpen&&performance.now()-openAt>2000?a:Math.min(AUTH_AWAY_MS,a); }
+  // Eine schon laufende Abwesenheit gehört zur Marke: bliebe ein „zurück“-Signal aus, sperrte sonst jede richtige Passphrase sofort wieder (run-13 A-3)
+  function awayMark(){ return {h:hiddenTotal+(bgAway&&hiddenAt?Math.max(0,Date.now()-hiddenAt):0), n:nativeTotal}; }
   function awaySince(m){ const d=hiddenTotal-m.h+(bgAway&&hiddenAt?Math.max(0,Date.now()-hiddenAt):0); return Math.max(d, nativeTotal-m.n); }
   // Auto-Sperre der offenen bzw. auf den 2FA-Code wartenden Sitzung in ms, 0 = aus; unbekannte Werte (Handbearbeitung) → Standard, nie NaN (ein Vergleich mit NaN sperrte nie)
   function autolockMs(){ const v=VAULT||(pendingUnlock&&pendingUnlock.vault); if(!v) return 0; const m=v.autolock==null?5:Number(v.autolock); return (Number.isFinite(m)&&m>=0?m:5)*60000; }
@@ -1092,15 +1097,15 @@ const App = (function(){
     if(DESK&&reportSel) reportSel(); if(selForget) selForget();
     clearGateInputs();                               // vor jeder Sitzungsprüfung: gilt gerade im gesperrten Zustand
     if(DESK&&!DEK&&clipOwned&&!clipCopied) clearClip();   // gesperrt minimiert: markierte Passphrase nicht bis zur Frist liegen lassen (Notes v1.7)
-    if(bgAway) return; bgAway=true; hideSeq++;
+    if(bgAway) return; bgAway=true; hideSeq++; hidOpen=!!(DEK||pendingUnlock);
     hiddenAt=Date.now();                             // auch gesperrt: eine Ableitung kann gerade laufen (v3.13)
   }
   function onShown(){
     bgAway=false;
-    const away=hiddenAt?Date.now()-hiddenAt:0; hiddenAt=0; hiddenTotal+=away<0?1e9:away;   // Uhr zurückgestellt = Wegzeit unbekannt = lang
+    const d=hiddenAt?Date.now()-hiddenAt:0, away=d<-5000?1e9:Math.max(0,d); hiddenAt=0; hiddenTotal+=away;   // Uhr zurückgestellt = Wegzeit unbekannt = lang; bis 5 s ist eine automatische Korrektur (run-13 A-5)
     if(!DEK&&!pendingUnlock){ if(bioArmed&&bioAuto&&!$('screen-lock').classList.contains('hidden')) doBio(); return; }   // zurück auf dem Sperrbildschirm
     const a=autolockMs();
-    if(a>0&&(away<0||away>a)){ lock(); toast(tr('toast.autolocked')); }   // away<0: Uhr im Hintergrund zurückgestellt — sperren statt den Zeitgeber neu zu starten (v3.13)
+    if(a>0&&away>awayLimit(a)){ lock(); toast(tr('toast.autolocked')); }   // auch bei im Hintergrund zurückgestellter Uhr (1e9): sperren statt den Zeitgeber neu zu starten (v3.13)
     else resetIdle();
   }
   document.addEventListener('visibilitychange',()=>{ if(document.hidden) onHidden(); else onShown(); });
@@ -1108,7 +1113,7 @@ const App = (function(){
   // die Zeit zwischen onStop und onStart mit SystemClock.elapsedRealtime() (läuft im Tiefschlaf weiter) und meldet sie als Fensterereignis 'aiaway' {ms}. Ergänzt
   // die Date.now-Messung, ersetzt sie nicht; Browser und Desktop-Hülle melden nichts. Die Reihenfolge zu visibilitychange ist nicht garantiert.
   window.addEventListener('aiaway',ev=>{ const ms=Number(ev&&ev.ms); if(!Number.isFinite(ms)||ms<0) return; nativeTotal+=ms;
-    if(!DEK&&!pendingUnlock) return; const a=autolockMs(); if(a>0&&ms>a){ lock(); toast(tr('toast.autolocked')); } });
+    if(!DEK&&!pendingUnlock) return; const a=autolockMs(); if(a>0&&ms>awayLimit(a)){ lock(); toast(tr('toast.autolocked')); } });
   // Desktop: 'blur' (Fensterwechsel) ist KEIN Hintergrund — feuert auch bei Systemdialogen (Portal-Dateidialog) → nur Gate-Hygiene
   // Gesperrt räumt der Fensterwechsel auch eine bloße Markierung (Release-Audit v3.7 B-3: sonst lag eine markierte Passphrase bis zur Frist per Mittelklick bereit).
   // Entsperrt ebenso, wenn die letzte Meldung aus einem Gate-Feld kam (Passphrase ändern, Import-Passphrase): clearGateInputs leert das Feld, die Markierung
