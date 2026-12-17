@@ -212,7 +212,7 @@ zusätzlich das **Entsperren per Fingerabdruck** einschalten (siehe [Sicherheit]
   im Fingerabdruck-Slot und ist dort mitauthentisiert),
   nach einem Passphrase-Wechsel (danach ist der Fingerabdruck aus und muss neu aktiviert werden),
   nach „Jetzt sperren“ und sobald in Android ein neuer Fingerabdruck
-  registriert wird — dann schaltet die App den Fingerabdruck ab und warnt. Die Neustart-Regel ist
+  registriert, der letzte gelöscht oder die Bildschirmsperre entfernt wird — dann schaltet die App den Fingerabdruck ab und warnt. Die Neustart-Regel ist
   Programmcode, keine kryptografische Garantie; Android bindet den Schlüssel an jede starke
   Biometrie des Geräts.
 - **FLAG_SECURE** (ab v2.0): keine Screenshots, kein Screen-Recording, keine
@@ -286,7 +286,7 @@ zusätzlich das **Entsperren per Fingerabdruck** einschalten (siehe [Sicherheit]
     sperrt die App nicht von selbst** (im Flatpak erfährt sie davon nichts): Systemsperre nutzen, dazu eine kurze Inaktivitäts-Sperre,
     Strg+L sperrt sofort. „Hintergrund“ heißt am Desktop minimiert oder versteckt — ein Wechsel zu einem anderen Fenster sperrt nicht,
     leert aber getippte Passphrasen. Kein Fingerabdruck. Die Hülle besteht aus drei kleinen Dateien (`desktop/main.js`, `desktop/preload.js`,
-    `desktop/atomic.js`) plus Electron. Muster und Härtung stammen aus Alien Pass (dort drei interne Audits); die Hülle des Tresors wird mit Tests in
+    `desktop/atomic.js`) plus Electron. Muster und Härtung stammen aus Alien Pass (dort mehrere interne Audits); die Hülle des Tresors wird mit Tests in
     der echten Hülle geprüft, mit v3.7 kam ein internes Security-Audit der Änderungen dazu, vor v3.10 ein gezieltes internes Audit in vier
     Runden, vor v3.11, v3.12 und v3.13 je ein internes Release-Audit der Änderungen in zwei Runden mit Nachprüfung; v3.11 bis v3.13 übernehmen dazu
     Funde aus den internen Audits der Schwester-Apps (Alien Pass und Alien Notes, mit v3.12 auch Alien Fitness und BTC Steuertool, mit v3.13 Alien Pass

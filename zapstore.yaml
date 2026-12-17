@@ -42,10 +42,11 @@ description: |
     (64 MiB, 3 passes), far costlier to brute-force on GPUs than the former PBKDF2. Older
     vaults and backups keep opening and are switched over automatically
   - Optional fingerprint unlock (v3.0, Android Keystore): convenient, but it can be forced,
-    and it is no extra factor. The passphrase is required after every reboot, after a
-    passphrase change (fingerprint unlock is then off and must be re-enabled), after
-    "Lock now" and whenever a new fingerprint is enrolled in
-    Android — the app then switches fingerprint unlock off and warns you
+    and it is no extra factor. The passphrase is required after every reboot (unless you
+    opt out when enabling it, since v3.2), after a passphrase change (fingerprint unlock is then
+    off and must be re-enabled), after "Lock now" and whenever a new fingerprint is enrolled, the
+    last one is deleted or the screen lock is removed in Android — the app then switches
+    fingerprint unlock off and warns you
   - Failed-attempt brake (v3.0): a growing wait after 3 wrong attempts
   - Optional 2FA (Aegis / TOTP, RFC 6238) with a self-contained QR encoder
   - Bitcoin: buys, sells and withdrawals; gold and silver by count × denomination
