@@ -317,7 +317,8 @@ const T = {
   "bio.promptRearm":{de:"Nach dem Neustart: Fingerabdruck neu bestätigen",en:"After restart: confirm fingerprint again"},
   "bio.usePass":{de:"Passphrase",en:"Passphrase"},
   "bio.afterReboot":{de:"Nach dem Neustart einmal die Passphrase eingeben — danach gilt der Fingerabdruck wieder.",en:"After the restart, enter the passphrase once — the fingerprint works again afterwards."},
-  "bio.reset":{de:"Fingerabdruck-Entsperren wurde zurückgesetzt (neuer Fingerabdruck im System oder Schlüssel ungültig). In den Einstellungen neu aktivieren.",en:"Fingerprint unlock was reset (new fingerprint enrolled or key invalid). Re-enable it in Settings."},
+  "bio.reset":{de:"Fingerabdruck-Entsperren ist aus: Seit dem letzten Aktivieren wurde in Android ein Fingerabdruck neu registriert oder die Bildschirmsperre entfernt. Bitte die Passphrase eingeben.",en:"Fingerprint unlock is off: since it was last enabled, a fingerprint was newly enrolled in Android or the screen lock was removed. Please enter the passphrase."},
+  "bio.gone":{de:"Das Fingerabdruck-Entsperren ist nicht mehr eingerichtet. Bitte die Passphrase eingeben und es in den Einstellungen neu aktivieren.",en:"Fingerprint unlock is no longer set up. Please enter the passphrase and re-enable it in Settings."},
   "bio.lockout":{de:"Zu viele Fehlversuche — der Sensor ist vorübergehend gesperrt. Bitte Passphrase.",en:"Too many attempts — the sensor is temporarily locked. Use the passphrase."},
   "bio.cancelled":{de:"Fingerabdruck abgebrochen — Entsperren bleibt bei der Passphrase",en:"Fingerprint cancelled — unlocking stays with the passphrase"},
   "bio.failed":{de:"Fingerabdruck nicht eingerichtet (Fehler im Keystore)",en:"Fingerprint not set up (keystore error)"},
@@ -333,7 +334,7 @@ const T = {
   "bio.busy":{de:"Bitte erst den laufenden Fingerabdruck-Vorgang abschließen.",en:"Finish the pending fingerprint step first."},
   "bio.rearmRefused":{de:"Fingerabdruck NICHT wieder aktiviert: Seit dem Einrichten wurde im System ein Fingerabdruck registriert. Warst du das nicht selbst, prüfe die Fingerabdrücke in den Android-Einstellungen. Neu aktivieren geht in den Einstellungen.",en:"Fingerprint NOT re-enabled: a fingerprint was enrolled in the system since setup. If that was not you, check the fingerprints in Android settings. You can re-enable it in Settings."},
   "bio.enableRefused":{de:"Fingerabdruck NICHT aktiviert: Seit dem letzten Aktivieren wurde in Android ein Fingerabdruck neu registriert. Warst du das nicht selbst, prüfe die Fingerabdrücke in den Android-Einstellungen. Danach erneut aktivieren.",en:"Fingerprint NOT enabled: a fingerprint was newly enrolled in Android since it was last enabled. If that was not you, check the fingerprints in Android settings. Then enable it again."},
-  "bio.alert":{de:"Fingerabdruck-Entsperren wurde abgeschaltet: Seit dem Einrichten wurde in Android ein Fingerabdruck neu registriert. Warst du das nicht selbst, prüfe sofort die Fingerabdrücke in den Android-Einstellungen (Sicherheit) und entferne fremde. Danach kannst du den Fingerabdruck in den Einstellungen bewusst neu aktivieren.",en:"Fingerprint unlock was switched off: a fingerprint was newly enrolled in Android since setup. If that was not you, check the fingerprints in Android settings (Security) right away and remove unknown ones. Afterwards you can deliberately re-enable fingerprint unlock in Settings."},
+  "bio.alert":{de:"Fingerabdruck-Entsperren ist aus: Seit dem letzten Aktivieren wurde in Android ein Fingerabdruck neu registriert oder die Bildschirmsperre entfernt. Warst du das nicht selbst, prüfe sofort die Fingerabdrücke in den Android-Einstellungen (Sicherheit) und entferne fremde. Danach kannst du den Fingerabdruck in den Einstellungen bewusst neu aktivieren.",en:"Fingerprint unlock is off: since it was last enabled, a fingerprint was newly enrolled in Android or the screen lock was removed. If that was not you, check the fingerprints in Android settings (Security) right away and remove unknown ones. Afterwards you can deliberately re-enable fingerprint unlock in Settings."},
   "bio.alertOk":{de:"Gelesen",en:"Got it"},
   "bio.held":{de:"Bewusst gesperrt: Diesmal ist die Passphrase nötig — danach gilt der Fingerabdruck wieder.",en:"Locked deliberately: the passphrase is required this time — the fingerprint works again afterwards."},
   "confirm.bioDisable":{de:"Fingerabdruck-Entsperren wirklich deaktivieren?",en:"Really disable fingerprint unlock?"},
@@ -939,7 +940,7 @@ const App = (function(){
   }
   // Nach bestandener Passphrase: Aegis-Wartestellung oder direkt in die Sitzung
   function afterGate(){
-    $('lock-pass').value=''; bioMsg(''); bioAuto=true; setBioHold(false); openAt=performance.now();   // Passphrase/Fingerabdruck bestanden: Riegel gelöst
+    $('lock-pass').value=''; bioMsg(''); openAt=performance.now();   // der Riegel „Jetzt sperren“ fällt erst in openSession, also nach dem 2FA-Code (run-13 b-11)
     const v=pendingUnlock&&pendingUnlock.vault; if(!v) return;
     if((v.version||1)>VAULT_VERSION) setTimeout(()=>toast(tr('err.vaultNewer')),600);   // nur warnen, nicht blockieren
     if(v.totp && v.totp.enabled){ screen('totp'); $('totp-code').value=''; err('totp-err'); resetIdle(); setTimeout(()=>$('totp-code').focus(),100); return; }   // Idle-Sperre gilt auch in der Wartestellung
@@ -973,11 +974,11 @@ const App = (function(){
       catch(e){ if(!(e&&e.locked)){ lock(); toast(tr('err.migrateFailed')); } return; }
       finally{ openSession._busy=false; btns.forEach((b,i)=>{ b.disabled=false; b.textContent=labels[i]; }); }
       if(pendingUnlock!==p) return;                  // nach dem Schreiben gesperrt: Datei ist umgestellt, Sitzung bleibt zu
-      DEK=g.dek; KDF=g.kdf; WRAP=g.wrap; VAULT=p.vault; pendingUnlock=null; clearFails();
+      DEK=g.dek; KDF=g.kdf; WRAP=g.wrap; VAULT=p.vault; pendingUnlock=null; clearFails(); bioAuto=true; setBioHold(false);
       enterApp(); setTimeout(()=>toast(tr('toast.migrated')),300);
       return;
     }
-    DEK=p.dek; KDF=p.kdf; WRAP=p.wrap; VAULT=p.vault; pendingUnlock=null; clearFails();
+    DEK=p.dek; KDF=p.kdf; WRAP=p.wrap; VAULT=p.vault; pendingUnlock=null; clearFails(); bioAuto=true; setBioHold(false);   // alle Hürden bestanden: Riegel gelöst
     dropPre3();                                      // AISV2 lässt sich öffnen: die Sicherungskopie des Alt-Blobs wird nicht mehr gebraucht
     enterApp();
   }
@@ -2248,7 +2249,9 @@ const App = (function(){
   function bioAlert(){ try{ return localStorage.getItem(BIO_ALERT_KEY)==='1'; }catch(_){ return false; } }
   let bioAlertSeq=0;   // zählt jedes Setzen der Warnung: bioArm erkennt damit eine Warnung, die WÄHREND seines Dialogs neu entstand
   function setBioAlert(on){ if(on) bioAlertSeq++; try{ if(on) localStorage.setItem(BIO_ALERT_KEY,'1'); else localStorage.removeItem(BIO_ALERT_KEY); }catch(_){} if(VAULT){ renderDash(); renderSettings(); } }
-  function bioAlertOk(){ setBioAlert(false); }
+  // „Gelesen“: erst jetzt verwirft das Plugin seinen Nachweis (ungültige Kanarie samt Merker) — bis dahin meldet status() den neuen Finger bei jedem Start erneut
+  // (v3.13, Audit run-13 b-1). Nie bei lebendem Slot: forget() löscht auch ihn.
+  function bioAlertOk(){ setBioAlert(false); if(BIO&&!bioPresent()&&!bioArm._busy){ try{ BIO.forget().catch(()=>{}); }catch(_){} } }
   function bioAlertHtml(){ return bioAlert() ? '<div class="warn sym-warn" id="bio-alert-dash" style="grid-column:1/-1">'+escapeHtml(tr('bio.alert'))+'<br><button class="btn ghost sm" style="margin-top:8px" data-action="bioAlertOk">'+escapeHtml(tr('bio.alertOk'))+'</button></div>' : ''; }
   function renderBioGate(){ const b=$('bio-btn'); if(b){ b.classList.toggle('hidden',!bioArmed||bioHold()); b.disabled=!!doUnlock._busy; } }   // Riegel: Knopf verborgen
   // Slot verwerfen: JS-Blob + Marker immer, Keystore-Teil auf Wunsch (bei ungültigem Schlüssel hat das Plugin ihn schon selbst gelöscht).
@@ -2276,17 +2279,20 @@ const App = (function(){
     // (Passphrase war schneller) verlöre sonst die Warnung. Den Blob nur verwerfen, wenn er noch der abgefragte ist; bioClear statt bioDrop, siehe dort.
     if(reason==='invalidated'){ try{ if(localStorage.getItem(BIO_KEY)===braw||gen===bioGen) bioClear(); }catch(_){} setBioAlert(true); if(gen===bioGen&&!DEK&&!pendingUnlock) bioMsg(tr('bio.reset')); return; }
     if(gen!==bioGen) return;
+    if(st&&st.enabled) bioKeep=!!st.keep;   // nur Anzeige (v3.2): gilt der Slot über einen Neustart hinaus? Auch aus einer Antwort nach der Passphrase (run-13 b-9)
     // verspätetes 'reboot' bei offener Sitzung DERSELBEN Generation: nativ ist der Slot weg — Marker setzen, damit die nächste Passphrase neu einrichtet. Nach einer
     // Sperre oder „Tresor löschen“ ist die Generation eine andere (sonst richtete der Marker für den neuen Tresor ungefragt ein).
     if(DEK||pendingUnlock){ if(reason==='reboot'){ try{ localStorage.removeItem(BIO_KEY); }catch(_){} setBioMarker(true); if(VAULT) renderSettings(); } return; }
-    bioKeep=!!(st&&st.enabled&&st.keep);   // nur Anzeige (v3.2): gilt der Slot über einen Neustart hinaus?
     if(reason==='reboot'||(!blob&&marker&&reason==='none')){                             // Neustart: nativ ist der Slot schon weg; JS-Blob verwerfen, Marker + Kanarie bleiben
       if(blob||reason==='reboot') bioClear(); setBioMarker(true); bioNeedsRearm=true; bioMsg(tr('bio.afterReboot')); return; }   // nativ hat status() den Slot schon gelöscht; die Kanarie muss den Neustart überleben (run-5 #1)
-    if(!blob){ if(st&&st.enabled){ try{ BIO.disable().catch(()=>{}); }catch(_){} } setBioMarker(false); setBioHold(false); return; }   // Keystore-Rest ohne JS-Blob: aufräumen
+    if(!blob){ if(st&&st.enabled){ bioDisableNative();                                    // Keystore-Rest ohne JS-Blob: aufräumen
+        // Marker noch da = eine Neu-Einrichtung ohne gespeicherten Blob: vorgemerkt lassen (run-13 b-3)
+        if(marker){ bioNeedsRearm=true; setBioHold(false); bioMsg(tr('bio.afterReboot')); return; } }
+      setBioMarker(false); setBioHold(false); return; }
     if(st&&st.enabled&&bioHold()){ bioArmed=true; bioNeedsRearm=false; setBioMarker(false); renderBioGate(); bioMsg(tr('bio.held')); return; }   // Riegel: Slot gilt, aber kein Knopf, kein Prompt
     if(st&&st.enabled){ bioArmed=true; bioNeedsRearm=false; setBioMarker(false); renderBioGate(); if(auto&&!document.hidden) doBio(); return; }
     if(reason==='unavailable'||reason==='error'){ bioMsg(tr('bio.naNow')); return; }     // vorübergehend (Keystore beschäftigt): Slot behalten, Passphrase
-    bioClear(); bioMsg(tr('bio.reset'));                                                  // Schlüssel weg: bewusst neu aktivieren
+    bioClear(); bioMsg(tr('bio.gone'));                                                   // Schlüssel weg: bewusst neu aktivieren. Ein neuer Finger meldet sich immer als 'invalidated'
   }
   // Slot (neu) bewaffnen: braucht einen EXTRAHIERBAREN DEK-Handle (WebCrypto-Objekt, nie Rohbytes), der danach fallen gelassen wird;
   // wrap (ct + iv) bindet den Slot an den Passphrase-Slot der Datei
@@ -2301,6 +2307,8 @@ const App = (function(){
     const gen=bioGen, hs=document.hidden?-1:hideSeq, secret=rand(32), wantKeep=!!keep&&!rearm, al0=a0?a0.al:bioAlert(), as0=a0?a0.as:bioAlertSeq;
     let braw=null; try{ braw=localStorage.getItem(BIO_KEY); }catch(_){}
     try{
+      // Bewusst neu aktiviert, NACHDEM der Nutzer die Warnung gesehen hat: den nativen Nachweis verwerfen, sonst lehnte enroll() weiter ab (run-13 b-1)
+      if(!rearm&&al0&&bioAlertSeq===as0&&BIO) await BIO.forget();
       const key=await bioKey(secret); const blob=await wrapDek(dekX, key, kdf, 'bio'); const ser=serializeBioBlob(blob, wrap.ct, wrap.iv, kdf);   // seit v3.2 mit `wi` (Alien-Pass-Audit run-8 #1), seit v3.12 mit `k`
       // Das Plugin richtet nur mit gültigem Kanarien-Schlüssel ein (rearm:true ohne Kanarie und jedes Aktivieren bei ungültiger Kanarie → 'invalidated')
       await BIO.enroll({secret:bufToB64(secret), rearm:!!rearm, keep:wantKeep, title:tr('bio.promptTitle'), subtitle:tr(rearm?'bio.promptRearm':'bio.promptEnroll'), negative:tr('btn.cancel')});
@@ -2313,13 +2321,14 @@ const App = (function(){
       // Passphrase-Ableitung ihr richtiges Ergebnis still. Das Plugin hat selbst aufgeräumt; endgültig ist nur 'invalidated' (neuer Finger): bleibende Warnung,
       // der Blob nur, wenn unverändert, und der Marker (ohne Kanarie kann die Neu-Einrichtung nicht mehr gelingen). Sonst gilt, was die Gegenseite gesetzt hat.
       if(gen!==bioGen||!VAULT){ if(c==='invalidated'){ try{ if(localStorage.getItem(BIO_KEY)===braw) localStorage.removeItem(BIO_KEY); }catch(_){} setBioMarker(false); bioNeedsRearm=false; setBioAlert(true); } return false; }
-      // Keystore vorübergehend nicht bereit ('unavailable', Kurz-Review C) ODER unterbrochen (App zwischendurch versteckt, v3.13): Neu-Einrichtung beim nächsten
-      // Entsperren erneut versuchen — Kanarie und Marker bleiben. Nur ein bewusstes „Abbrechen“ bei sichtbarer App schaltet ab; 'error' kann dauerhaft sein und schaltet
+      // Keystore vorübergehend nicht bereit ('unavailable', Kurz-Review C), Sensor nach Fehlversuchen gesperrt ('lockout') ODER unterbrochen ('interrupted': Ausschalttaste,
+      // Home, Zeitablauf; 'cancel' bei versteckter App als zweite Schicht; v3.13, run-13 b-4/b-5): Neu-Einrichtung beim nächsten Entsperren erneut versuchen —
+      // Kanarie und Marker bleiben. Nur der Knopf „Abbrechen“ bei sichtbarer App schaltet ab; 'error' kann dauerhaft sein und schaltet
       // mit Hinweis ab statt bei jedem Entsperren erneut zu scheitern (die Kanarie bleibt auch dann).
-      const interrupted=c==='cancel'&&(hideSeq!==hs||document.hidden);
-      if(rearm&&(c==='unavailable'||interrupted)){ bioArmed=false; setBioMarker(true); bioNeedsRearm=true; if(c==='unavailable') toast(tr('bio.naNow')); return false; }
+      const interrupted=c==='interrupted'||(c==='cancel'&&(hideSeq!==hs||document.hidden));
+      if(rearm&&(c==='unavailable'||c==='lockout'||interrupted)){ bioArmed=false; setBioMarker(true); bioNeedsRearm=true; if(!interrupted) toast(tr(c==='lockout'?'bio.lockout':'bio.naNow')); return false; }
       bioClear(); bioDisableNative(); if(c==='invalidated') setBioAlert(true);
-      toast(tr(c==='invalidated'?(rearm?'bio.rearmRefused':'bio.enableRefused'):c==='cancel'?'bio.cancelled':c==='lockout'?'bio.lockout':'bio.failed'), c==='invalidated'?{ms:8000}:undefined); return false; }
+      toast(tr(c==='invalidated'?(rearm?'bio.rearmRefused':'bio.enableRefused'):(c==='cancel'||interrupted)?'bio.cancelled':c==='lockout'?'bio.lockout':'bio.failed'), c==='invalidated'?{ms:8000}:undefined); return false; }
     finally{ secret.fill(0); bioArm._busy=false; }
   }
   // Sperrbildschirm: Fingerabdruck → Keystore gibt den Zufallsschlüssel heraus → DEK auspacken → gleicher Abschluss wie die Passphrase
@@ -2348,7 +2357,7 @@ const App = (function(){
       const c=e&&e.message;
       // verspätet (gesperrt, Passphrase gewechselt): nur verwerfen, was nativ nichts ändert. invalidated/tampered hat das Plugin schon verarbeitet — die Warnung gilt auch jetzt (v3.13)
       if(gen!==bioGen){ if(c==='invalidated'||c==='tampered'){ try{ if(localStorage.getItem(BIO_KEY)===braw) localStorage.removeItem(BIO_KEY); }catch(_){} setBioAlert(true); } return; }
-      if(c==='cancel') return; if(c==='lockout') return err('lock-err',tr('bio.lockout'));
+      if(c==='cancel'||c==='interrupted') return; if(c==='lockout') return err('lock-err',tr('bio.lockout'));
       if(c==='body'||c==='newer') return err('lock-err',fileErrMsg(e));    // Inhalt verändert bzw. neuere App-Version: kein Slot-Verlust, kein Fehlversuch (v3.12)
       // Ab hier OHNE Generationswechsel aufräumen (v3.13, wie Alien Pass v1.25): bioDrop() ließe eine gleichzeitig laufende Passphrase-Ableitung ihr richtiges Ergebnis still verwerfen
       if(c==='reboot'){ bioClear(); setBioMarker(true); bioNeedsRearm=true; return bioMsg(tr('bio.afterReboot')); }   // Slot hat unlock() selbst gelöscht, Kanarie bleiben lassen
@@ -2359,7 +2368,7 @@ const App = (function(){
       // im Fehlerpfad, N1; Alien-Pass-Audit run-8 #16). Die Warnung bleibt unabhängig davon stehen.
       if(c==='tampered'){ bioClear(); setBioAlert(true); return bioMsg(tr('bio.tampered')); }
       if(c==='invalidated') setBioAlert(true);                            // neuer Finger während die App gesperrt im Hintergrund lag: bleibende Warnung (Kurz-Review A)
-      bioClear(); if(c!=='invalidated'&&c!=='none') bioDisableNative(); return bioMsg(tr('bio.reset'));   // ungültiger Schlüssel, alter/fremder Blob, Manipulation
+      bioClear(); if(c!=='invalidated'&&c!=='none') bioDisableNative(); return bioMsg(tr(c==='invalidated'?'bio.reset':'bio.gone'));   // ungültiger Schlüssel, alter/fremder Blob, Manipulation
     }finally{ doBio._busy=false; if(secret) secret.fill(0); /(?:)/.exec(''); }
     if(h0&&awayTooLong(h0)){ lock(); toast(tr('toast.autolocked')); return; }   // während des Auspackens zu lange weg: gleich wieder sperren (v3.13)
     afterGate();
@@ -2377,6 +2386,7 @@ const App = (function(){
       let dekX; try{ const kek=await deriveKek(passBytes(pass), KDF); dekX=await unwrapDek(WRAP, kek, KDF, true); }catch(e){ return err('bio-err',openErrMsg(e,'err.cpWrong')); }
       if(!VAULT||!DEK) return; $('bio-pass').value='';
       const keep=!!($('bio-keep')&&$('bio-keep').checked);   // Wahl gilt nur für DIESE Aktivierung; danach wieder ab Werk aus
+      if(bioArm._busy||doBio._busy) return err('bio-err',tr('bio.busy'));   // noch ein Dialog offen: nicht still enden (run-13 b-12)
       if(await bioArm(dekX, KDF, WRAP, false, keep, a0)){ toast(tr('bio.on')); const k=$('bio-keep'); if(k) k.checked=false; }
     }finally{ bioEnable._busy=false; btn.disabled=false; btn.textContent=orig; $('bio-pass').value=''; maskInputs(); if(VAULT) renderSettings(); }
   }

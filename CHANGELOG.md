@@ -6,7 +6,7 @@ Format: `## vX.Y — Datum`. Android-App und Linux-Desktop teilen sich eine Code
 ## v3.13 — 2026-12-17
 
 Pflege-Release: Sperre und Fingerabdruck-Entsperren in Randfällen, eigene Symbole, besser lesbare Schrift und eine strengere Prüfung beim Bauen. Die
-Korrekturen stammen aus den internen Security-Audits der Schwester-App Alien Pass und wurden im Tresor einzeln nachgemessen. Dateiformat und Verschlüsselung
+Korrekturen stammen aus internen Security-Audits der App-Familie und wurden im Tresor einzeln nachgemessen. Dateiformat und Verschlüsselung
 unverändert, keine neuen Berechtigungen. Handy und Desktop lesen denselben Tresor und dieselben Backups wie 3.12.
 - **Einmal die Passphrase nach dem Update (Android):** Die App erkennt einen Neustart des Handys jetzt zuerst an einer Kennung des Linux-Kernels. Ist das
   Fingerabdruck-Entsperren aktiv, verlangt sie deshalb nach dem Update einmal die Passphrase und richtet den Fingerabdruck danach wieder ein. Wer
@@ -17,13 +17,15 @@ unverändert, keine neuen Berechtigungen. Handy und Desktop lesen denselben Tres
   gescheiterte Schlüsselableitung, beim Aktivieren des Fingerabdrucks eine falsche Passphrase.
 - **Auto-Sperre:** Wird die Uhr zurückgestellt, während die App im Hintergrund liegt, sperrt sie beim Zurückkehren. Auf Android misst sie die Abwesenheit
   zusätzlich mit einer Uhr, die sich nicht verstellen lässt. Wer mitten im Entsperren länger als eine Minute weg ist, findet den Tresor gesperrt vor.
-  Ist die Auto-Sperre aus, ändert sich nichts.
+  Eine zurückgestellte Uhr bei offener App führt nicht mehr dazu, dass der Tresor mitten im Tippen sperrt. Ist die Auto-Sperre aus, ändert sich nichts.
 - **Rückfragen:** Der bestätigende Knopf und der Tipp neben den Dialog wirken erst 0,4 Sekunden nach dem Öffnen. So kann ein Doppeltipp nicht mehr
   versehentlich löschen. „Abbrechen“ wirkt sofort.
-- **Fingerabdruck (Android):** Die Warnung vor einem neu registrierten Fingerabdruck übersteht jetzt auch das Deaktivieren und eine Entsperrung mit der
-  Passphrase zur selben Zeit. Wurde seit dem letzten Aktivieren ein Finger registriert, lehnt die App das nächste Aktivieren einmal ab und warnt. Eine
-  unterbrochene Neu-Einrichtung nach einem Neustart holt die App bei der nächsten Passphrase nach. Die Einstellungen zeigen das Entsperren auch dann als
-  aktiv, wenn der Sensor gerade nicht bereit ist, und bieten das Deaktivieren an.
+- **Fingerabdruck (Android):** Wurde seit dem letzten Aktivieren ein Fingerabdruck neu registriert, warnt die App jetzt bei jedem Start, bis du mit „Gelesen“
+  bestätigst oder den Fingerabdruck bewusst neu aktivierst. Das gilt auch, wenn du ihn vorher deaktiviert hattest. Das erste Aktivieren danach lehnt sie ab,
+  solange du die Warnung nicht gesehen hast. Wird die Neu-Einrichtung nach einem Neustart unterbrochen, etwa durch die Ausschalttaste, holt die App sie bei
+  der nächsten Passphrase nach. Nur „Abbrechen“ schaltet ab. Die Einstellungen zeigen das Entsperren auch dann als aktiv, wenn der Sensor gerade nicht
+  bereit ist, und bieten das Deaktivieren an.
+- **„Jetzt sperren“ mit 2FA (Android):** Der Fingerabdruck bleibt gesperrt, bis auch der 2FA-Code stimmt. Bisher genügte dafür schon die Passphrase.
 - **Symbole:** Warnzeichen, Pfeile, Stift, Kreuz und Bitcoin-Zeichen sind jetzt eigene Symbole in der Farbe der Schrift. Manche ältere Geräte färbten die
   bisherigen Schriftzeichen als bunte Emojis ein. Beträge stehen als „0,01 BTC“, Wege als „Export & Sync › Backup erstellen“.
 - **Lesbarkeit:** Graue und rote Schrift ist in beiden Darstellungen heller. Jede Schrift erreicht jetzt mindestens den Kontrast 4,5 : 1.
