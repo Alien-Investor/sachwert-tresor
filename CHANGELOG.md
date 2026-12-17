@@ -17,13 +17,13 @@ unverändert, keine neuen Berechtigungen. Handy und Desktop lesen denselben Tres
   gescheiterte Schlüsselableitung, beim Aktivieren des Fingerabdrucks eine falsche Passphrase.
 - **Auto-Sperre:** Wird die Uhr zurückgestellt, während die App im Hintergrund liegt, sperrt sie beim Zurückkehren. Auf Android misst sie die Abwesenheit
   zusätzlich mit einer Uhr, die sich nicht verstellen lässt. Wer mitten im Entsperren länger als eine Minute weg ist, findet den Tresor gesperrt vor.
-  Eine zurückgestellte Uhr bei offener App führt nicht mehr dazu, dass der Tresor mitten im Tippen sperrt. Ist die Auto-Sperre aus, ändert sich nichts.
+  Eine zurückgestellte Uhr bei offener App führt nicht mehr dazu, dass der Tresor mitten im Tippen sperrt. Ist die Auto-Sperre aus, ändert sich daran nichts.
 - **Rückfragen:** Der bestätigende Knopf und der Tipp neben den Dialog wirken erst 0,4 Sekunden nach dem Öffnen. So kann ein Doppeltipp nicht mehr
   versehentlich löschen. „Abbrechen“ wirkt sofort.
 - **Fingerabdruck (Android):** Wurde seit dem letzten Aktivieren ein Fingerabdruck neu registriert, warnt die App jetzt bei jedem Start, bis du mit „Gelesen“
   bestätigst oder den Fingerabdruck bewusst neu aktivierst. Das gilt auch, wenn du ihn vorher deaktiviert hattest. Das erste Aktivieren danach lehnt sie ab,
   solange du die Warnung nicht gesehen hast. Wird die Neu-Einrichtung nach einem Neustart unterbrochen, etwa durch die Ausschalttaste, holt die App sie bei
-  der nächsten Passphrase nach. Nur „Abbrechen“ schaltet ab. Die Einstellungen zeigen das Entsperren auch dann als aktiv, wenn der Sensor gerade nicht
+  der nächsten Passphrase nach, und die Einstellungen zeigen sie als vorgemerkt. Nur „Abbrechen“ schaltet ab. Die Einstellungen zeigen das Entsperren auch dann als aktiv, wenn der Sensor gerade nicht
   bereit ist, und bieten das Deaktivieren an.
 - **„Jetzt sperren“ mit 2FA (Android):** Der Fingerabdruck bleibt gesperrt, bis auch der 2FA-Code stimmt. Bisher genügte dafür schon die Passphrase.
 - **Symbole:** Warnzeichen, Pfeile, Stift, Kreuz und Bitcoin-Zeichen sind jetzt eigene Symbole in der Farbe der Schrift. Manche ältere Geräte färbten die

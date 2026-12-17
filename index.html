@@ -224,7 +224,7 @@ tr:hover td{color:var(--neon);}
 @media screen{ html:has(.help-overlay:not(.hidden)){overflow:hidden;} .help-overlay{overscroll-behavior:contain;} }
 .help-inner{max-width:760px;margin:0 auto;padding:0 18px 60px;}
 .help-head{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:rgba(0,8,6,.99);padding:16px 0 12px;border-bottom:1px solid var(--neon-dim);margin-bottom:6px;gap:8px;}
-.help-head .logo{font-size:1.05rem;min-width:0;overflow-wrap:anywhere}
+.help-head .logo{font-size:min(1.05rem,5.5vw);min-width:0;overflow-wrap:anywhere}
 .help-head .btn{padding:10px 12px;letter-spacing:1px;flex:none}
 .help-inner h2{font-family:'Orbitron',sans-serif;color:var(--neon);font-size:.92rem;letter-spacing:2px;margin:24px 0 8px;text-transform:uppercase;}
 .help-inner p{font-size:.86rem;line-height:1.65;color:var(--text-mid);margin:6px 0;}
@@ -636,7 +636,7 @@ html.desk .chart-wrap{-webkit-user-select:text;user-select:text;}
           <button id="bio-btn-on" class="btn" style="margin-top:12px" data-action="bioEnable" data-i18n="set.bioEnable">Fingerabdruck aktivieren</button>
         </div>
         <div id="bio-on" class="hidden">
-          <p class="muted"><svg class="ic" viewBox="0 0 24 24" style="color:var(--neon)"><path d="M5 12.5l4 4 10-10"/></svg> <span id="bio-on-text" data-i18n="set.bioOnText">Aktiv. Beim Entsperren genügt der Fingerabdruck — bis zum nächsten Neustart, Passphrase-Wechsel oder neuen Fingerabdruck im System. „Jetzt sperren“ ist der bewusste Riegel: Der nächste Start verlangt dann die Passphrase, danach gilt der Fingerabdruck wieder. Gilt nur auf diesem Gerät.</span><span id="bio-on-text-keep" class="hidden" data-i18n="set.bioOnTextKeep">Aktiv, auch über einen Neustart des Handys hinaus — so beim Aktivieren gewählt. Beim Entsperren genügt der Fingerabdruck, bis die Passphrase gewechselt wird oder im System ein neuer Fingerabdruck dazukommt. „Jetzt sperren“ ist der bewusste Riegel: Der nächste Start verlangt dann die Passphrase, danach gilt der Fingerabdruck wieder. Ändern geht nur durch Deaktivieren und erneutes Aktivieren. Gilt nur auf diesem Gerät.</span></p>
+          <p class="muted"><svg class="ic" viewBox="0 0 24 24" style="color:var(--neon)"><path d="M5 12.5l4 4 10-10"/></svg> <span id="bio-on-text" data-i18n="set.bioOnText">Aktiv. Beim Entsperren genügt der Fingerabdruck — bis zum nächsten Neustart, Passphrase-Wechsel oder neuen Fingerabdruck im System. „Jetzt sperren“ ist der bewusste Riegel: Der nächste Start verlangt dann die Passphrase, danach gilt der Fingerabdruck wieder. Gilt nur auf diesem Gerät.</span><span id="bio-on-text-keep" class="hidden" data-i18n="set.bioOnTextKeep">Aktiv, auch über einen Neustart des Handys hinaus — so beim Aktivieren gewählt. Beim Entsperren genügt der Fingerabdruck, bis die Passphrase gewechselt wird oder im System ein neuer Fingerabdruck dazukommt. „Jetzt sperren“ ist der bewusste Riegel: Der nächste Start verlangt dann die Passphrase, danach gilt der Fingerabdruck wieder. Ändern geht nur durch Deaktivieren und erneutes Aktivieren. Gilt nur auf diesem Gerät.</span><span id="bio-on-text-pending" class="hidden" data-i18n="set.bioPendingText">Vorgemerkt. Die Neu-Einrichtung nach dem Neustart steht noch aus: Nach der nächsten Passphrase fragt die App wieder nach dem Fingerabdruck.</span></p>
           <button class="btn danger sm" style="margin-top:10px" data-action="bioDisable" data-i18n="set.bioDisable">Fingerabdruck deaktivieren</button>
         </div>
       </div>

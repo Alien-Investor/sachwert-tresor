@@ -180,10 +180,12 @@ if [ "${TRESOR_IM_ABBILD:-}" != 1 ] && git -C "$REPO" rev-parse --is-inside-work
   done < <(git -C "$ABB/repo" ls-tree -r -z --full-tree "$HC")
   # Ohne Schlüssel ausgecheckt bleibt eine git-crypt-Datei Chiffrat (v3.13, Release-Audit run-13 c-1: build-www.sh war im Tresor verschlüsselt — der Bau brach erst
   # spät mit „Kann die Binärdatei nicht ausführen“ ab). Jede Quelle dieses Builds muss in .gitattributes von git-crypt ausgenommen sein.
-  for P in $DESK_SRC $(cd "$ABB/repo" && find vendor -type f); do
-    [ "$(head -c 10 "$ABB/repo/$P" | od -An -tx1 | tr -d ' \n')" != 00474954435259505400 ] \
+  for P in $DESK_SRC; do printf '%s\0' "$P"; done > "$ABB/quellen.z"; (cd "$ABB/repo" && find vendor -type f -print0) >> "$ABB/quellen.z"   # NUL-getrennt: Namen mit Leerzeichen (run-13 A2-5)
+  while IFS= read -r -d '' P; do
+    KOPF="$(head -c 10 "$ABB/repo/$P" | od -An -tx1 | tr -d ' \n')"; [ -n "$KOPF" ] || { echo "FEHLER: Quelle $P fehlt oder ist leer" >&2; exit 1; }
+    [ "$KOPF" != 00474954435259505400 ] \
       || { echo "FEHLER: $P ist im Commit verschlüsselt (git-crypt), der Desktop-Build braucht Klartext — Ausnahme in .gitattributes ergänzen, git add --renormalize, committen" >&2; exit 1; }
-  done
+  done < "$ABB/quellen.z"
   [ "$N" -gt 0 ] && [ "$(find "$ABB/repo" -path "$ABB/repo/.git" -prune -o \( -type f -o -type l \) -print | wc -l)" = "$N" ] \
     || { echo "FEHLER: Abbild trägt andere Dateien als die $N versionierten" >&2; exit 1; }
   echo "Abbild von HEAD $(git -C "$ABB/repo" rev-parse --short HEAD) = Blobs von HEAD: $ABB/repo"
